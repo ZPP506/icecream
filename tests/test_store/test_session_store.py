@@ -10,10 +10,10 @@ async def test_create_and_get_session(store: SessionStore):
 
 
 async def test_create_session_is_idempotent(store: SessionStore):
-    await store.create_session("sess-1")
-    await store.create_session("sess-1")  # must not raise
-    fetched = await store.get_session("sess-1")
-    assert fetched is not None
+    first = await store.create_session("sess-1")
+    second = await store.create_session("sess-1")  # must not raise or create duplicate
+    assert second is not None
+    assert second["created_at"] == first["created_at"]
 
 
 async def test_create_and_get_run(store: SessionStore):

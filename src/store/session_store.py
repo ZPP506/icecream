@@ -20,7 +20,7 @@ class SessionStore:
         if self._db:
             await self._db.close()
 
-    async def create_session(self, session_id: str) -> dict:
+    async def create_session(self, session_id: str) -> dict | None:
         now = int(time.time())
         await self._db.execute(
             "INSERT OR IGNORE INTO sessions (session_id, created_at, updated_at) VALUES (?, ?, ?)",
@@ -94,7 +94,7 @@ class SessionStore:
 
     async def get_messages(self, session_id: str) -> list[dict]:
         async with self._db.execute(
-            "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+            "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, id ASC",
             (session_id,),
         ) as cur:
             rows = await cur.fetchall()

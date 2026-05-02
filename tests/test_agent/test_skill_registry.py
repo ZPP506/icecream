@@ -24,7 +24,7 @@ def test_load_all_finds_skill(skills_dir: Path):
     registry = SkillRegistry(skills_dir)
     registry.load_all()
     assert len(registry.list_skills()) == 1
-    assert registry.list_skills()[0].name == "hello_skill"
+    assert registry.list_skills()[0]["name"] == "hello_skill"
 
 
 def test_get_tools_returns_tools(skills_dir: Path):

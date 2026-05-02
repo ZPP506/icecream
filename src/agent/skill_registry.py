@@ -65,8 +65,16 @@ class SkillRegistry:
             result.extend(entry.tools)
         return result
 
-    def list_skills(self) -> list[SkillMeta]:
-        return [e.meta for e in self._entries.values()]
+    def list_skills(self) -> list[dict]:
+        return [
+            {
+                "name": e.meta.name,
+                "description": e.meta.description,
+                "version": e.meta.version,
+                "enabled": e.enabled,
+            }
+            for e in self._entries.values()
+        ]
 
     def enable(self, name: str) -> None:
         if name in self._entries:

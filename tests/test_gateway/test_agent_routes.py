@@ -22,7 +22,9 @@ def app():
     runner.enqueue = AsyncMock()
 
     registry = MagicMock()
-    registry.list_skills = MagicMock(return_value=[])
+    registry.list_skills = MagicMock(return_value=[
+        {"name": "web_search", "description": "Search", "version": "1.0.0", "enabled": True}
+    ])
 
     channel_router = MagicMock()
 
@@ -85,7 +87,9 @@ async def test_get_skills_returns_list(app):
     ) as client:
         resp = await client.get("/skills")
     assert resp.status_code == 200
-    assert "skills" in resp.json()
+    data = resp.json()
+    assert "skills" in data
+    assert data["skills"][0]["enabled"] is True
 
 
 async def test_get_session_history(app):

@@ -5,18 +5,8 @@ router = APIRouter()
 
 @router.get("/skills")
 async def list_skills(request: Request):
-    registry = request.app.state.registry
-    return {
-        "skills": [
-            {
-                "name": entry.meta.name,
-                "description": entry.meta.description,
-                "version": entry.meta.version,
-                "enabled": entry.enabled,
-            }
-            for entry in registry._entries.values()
-        ]
-    }
+    skills = request.app.state.registry.list_skills()
+    return {"skills": skills}
 
 
 @router.post("/skills/{name}/enable")

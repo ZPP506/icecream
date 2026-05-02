@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Data
+data/
+workspace/

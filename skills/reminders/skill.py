@@ -1,5 +1,6 @@
 import json
 import re
+import shlex
 import subprocess
 import uuid
 from datetime import datetime
@@ -51,8 +52,8 @@ def create_reminder(message: str, when_iso: str) -> str:
     if when <= datetime.now():
         return f"Error: reminder time {when_iso} is in the past. Please provide a future time."
 
-    safe_msg = message.replace("'", "\\'").replace('"', '\\"')
-    notification_cmd = f'osascript -e \'display notification "{safe_msg}" with title "Agent 提醒"\''
+    quoted_msg = shlex.quote(message)
+    notification_cmd = f"osascript -e 'display notification {quoted_msg} with title \"Agent 提醒\"'"
 
     at_time = when.strftime("%H:%M %m/%d/%Y")
     at_result = subprocess.run(
@@ -61,7 +62,7 @@ def create_reminder(message: str, when_iso: str) -> str:
     )
 
     if at_result.returncode == 0 and "command not found" not in (at_result.stderr or ""):
-        match = re.search(r"job (\d+)", at_result.stderr)
+        match = re.search(r"^job (\d+) at", at_result.stderr, re.MULTILINE)
         at_job_id = int(match.group(1)) if match else None
         scheduler = "at"
         script_id = None
@@ -76,13 +77,16 @@ def create_reminder(message: str, when_iso: str) -> str:
         )
         cron_time = when.strftime("%M %H %d %m")
         subprocess.run(
-            f'(crontab -l 2>/dev/null; echo "{cron_time} * /bin/bash {script_path}") | crontab -',
+            f'(crontab -l 2>/dev/null; echo "{cron_time} * /bin/bash {shlex.quote(str(script_path))}") | crontab -',
             shell=True, capture_output=True, text=True, timeout=10,
         )
         at_job_id = None
         scheduler = "cron"
 
-    reminder_id = script_id or _generate_id()
+    if scheduler == "at":
+        reminder_id = _generate_id()
+    else:  # cron
+        reminder_id = script_id  # same as script filename for easy deletion
     entry = {
         "id": reminder_id,
         "at_job_id": at_job_id,

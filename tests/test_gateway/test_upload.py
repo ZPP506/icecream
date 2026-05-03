@@ -67,10 +67,10 @@ async def test_upload_filename_sanitized(upload_app):
     assert " " not in resp.json()["path"]
 
 
-async def test_upload_file_too_large(upload_app):
+async def test_upload_file_too_large(upload_app, monkeypatch):
     app, _ = upload_app
     import src.config as cfg_mod
-    cfg_mod.settings.upload_max_bytes = 5
+    monkeypatch.setattr(cfg_mod.settings, "upload_max_bytes", 5)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.post(
             "/api/upload",

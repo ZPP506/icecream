@@ -20,7 +20,9 @@ _CONVERTER = MarkItDown()
 def _resolve(path: str) -> Path | None:
     workspace = settings.workspace_path.resolve()
     target = (workspace / path).resolve()
-    if not str(target).startswith(str(workspace)):
+    try:
+        target.relative_to(workspace)
+    except ValueError:
         return None
     return target
 
@@ -37,7 +39,7 @@ def parse_document(path: str) -> str:
         return f"Error: unsupported file type: {p.suffix}"
     try:
         result = _CONVERTER.convert(str(p))
-        text = result.text_content
+        text = result.markdown
         if len(text) > _TRUNCATE_AT:
             text = text[:_TRUNCATE_AT] + f"\n\n[… output truncated at {_TRUNCATE_AT:,} chars]"
         return text

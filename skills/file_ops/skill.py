@@ -13,7 +13,9 @@ SKILL_META = SkillMeta(
 def _resolve(path: str) -> Path | None:
     workspace = settings.workspace_path.resolve()
     target = (workspace / path).resolve()
-    if not str(target).startswith(str(workspace)):
+    try:
+        target.relative_to(workspace)
+    except ValueError:
         return None
     return target
 

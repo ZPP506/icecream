@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from src.config import settings
@@ -20,7 +20,10 @@ def _sanitize(name: str) -> str:
 
 
 @router.post("/api/upload")
-async def upload_file(file: UploadFile) -> JSONResponse:
+async def upload_file(request: Request, file: UploadFile) -> JSONResponse:
+    cl = request.headers.get("content-length")
+    if cl and int(cl) > settings.upload_max_bytes:
+        raise HTTPException(status_code=413, detail="File too large")
     raw_suffix = Path(file.filename or "").suffix.lower()
     if raw_suffix not in _ALLOWED_SUFFIXES:
         raise HTTPException(status_code=415, detail=f"Unsupported file type: {raw_suffix}")

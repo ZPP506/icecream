@@ -82,7 +82,7 @@ export function ChatInput({ onSend, disabled }: Props) {
             disabled={busy}
           />
           <Button size="icon" onClick={submit} disabled={busy} className="shrink-0">
-            {disabled ? (
+            {busy ? (
               <Loader2 size={16} className="animate-spin" />
             ) : (
               <Send size={16} />

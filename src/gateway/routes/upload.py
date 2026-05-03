@@ -16,27 +16,28 @@ def _sanitize(name: str) -> str:
     name = Path(name).name
     name = name.replace(" ", "_")
     name = re.sub(r"[^A-Za-z0-9._-]", "", name)
-    return name or "upload"
+    return name if Path(name).stem.lstrip(".") else "upload"
 
 
 @router.post("/api/upload")
 async def upload_file(file: UploadFile) -> JSONResponse:
-    suffix = Path(file.filename or "").suffix.lower()
-    if suffix not in _ALLOWED_SUFFIXES:
-        raise HTTPException(status_code=415, detail=f"Unsupported file type: {suffix}")
+    raw_suffix = Path(file.filename or "").suffix.lower()
+    if raw_suffix not in _ALLOWED_SUFFIXES:
+        raise HTTPException(status_code=415, detail=f"Unsupported file type: {raw_suffix}")
 
     content = await file.read()
     if len(content) > settings.upload_max_bytes:
         raise HTTPException(status_code=413, detail="File too large")
 
     safe_name = _sanitize(file.filename or "upload")
+    suffix = Path(safe_name).suffix
     upload_dir = (settings.workspace_path / settings.upload_dir).resolve()
     upload_dir.mkdir(parents=True, exist_ok=True)
 
     dest = upload_dir / safe_name
     if dest.exists():
         stem = Path(safe_name).stem
-        ts = datetime.now().strftime("%Y%m%dT%H%M%S")
+        ts = datetime.now().strftime("%Y%m%dT%H%M%S%f")
         safe_name = f"{stem}_{ts}{suffix}"
         dest = upload_dir / safe_name
 

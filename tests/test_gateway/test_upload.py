@@ -27,7 +27,8 @@ async def test_upload_valid_txt(upload_app):
         )
     assert resp.status_code == 200
     body = resp.json()
-    assert body["path"] == "uploads/notes.txt"
+    import src.config as cfg_mod
+    assert body["path"] == f"{cfg_mod.settings.upload_dir}/notes.txt"
     assert body["size"] == len(b"hello world")
     assert (tmp_path / "uploads" / "notes.txt").read_bytes() == b"hello world"
 
@@ -64,3 +65,15 @@ async def test_upload_filename_sanitized(upload_app):
         )
     assert resp.status_code == 200
     assert " " not in resp.json()["path"]
+
+
+async def test_upload_file_too_large(upload_app):
+    app, _ = upload_app
+    import src.config as cfg_mod
+    cfg_mod.settings.upload_max_bytes = 5
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        resp = await client.post(
+            "/api/upload",
+            files={"file": ("small.txt", BytesIO(b"x" * 100), "text/plain")},
+        )
+    assert resp.status_code == 413

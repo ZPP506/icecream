@@ -28,3 +28,67 @@ def test_generate_id_returns_8_char_hex():
     rid = m._generate_id()
     assert len(rid) == 8
     int(rid, 16)  # raises ValueError if not valid hex
+
+
+from unittest.mock import MagicMock, patch
+
+
+def _at_success(job_id: int = 42) -> MagicMock:
+    r = MagicMock()
+    r.returncode = 0
+    r.stderr = f"job {job_id} at Mon May  4 09:00:00 2099"
+    r.stdout = ""
+    return r
+
+
+def _at_not_found() -> MagicMock:
+    r = MagicMock()
+    r.returncode = 127
+    r.stderr = "at: command not found"
+    r.stdout = ""
+    return r
+
+
+def _cron_ok() -> MagicMock:
+    r = MagicMock()
+    r.returncode = 0
+    r.stderr = ""
+    r.stdout = ""
+    return r
+
+
+def test_create_reminder_rejects_past_time():
+    result = m.create_reminder.invoke({"message": "test", "when_iso": "2020-01-01T00:00:00"})
+    assert "past" in result.lower()
+
+
+def test_create_reminder_rejects_invalid_iso():
+    result = m.create_reminder.invoke({"message": "test", "when_iso": "not-a-date"})
+    assert "invalid" in result.lower()
+
+
+def test_create_reminder_uses_at_command():
+    with patch("subprocess.run", return_value=_at_success(42)) as mock_run:
+        result = m.create_reminder.invoke({"message": "买车", "when_iso": "2099-05-04T09:00:00"})
+    assert "2099-05-04" in result
+    assert "买车" in result
+    cmd = mock_run.call_args[0][0]
+    assert "at" in cmd
+    assert "osascript" in cmd
+
+
+def test_create_reminder_writes_to_index():
+    with patch("subprocess.run", return_value=_at_success(42)):
+        m.create_reminder.invoke({"message": "买车", "when_iso": "2099-05-04T09:00:00"})
+    entries = m._read_index()
+    assert len(entries) == 1
+    assert entries[0]["message"] == "买车"
+    assert entries[0]["at_job_id"] == 42
+    assert entries[0]["scheduler"] == "at"
+
+
+def test_create_reminder_falls_back_to_cron_when_at_unavailable():
+    with patch("subprocess.run", side_effect=[_at_not_found(), _cron_ok(), _cron_ok()]):
+        result = m.create_reminder.invoke({"message": "买车", "when_iso": "2099-05-04T09:00:00"})
+    entries = m._read_index()
+    assert entries[0]["scheduler"] == "cron"

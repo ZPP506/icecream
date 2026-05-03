@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import time
-from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import AIMessage, HumanMessage
 
 from src.agent.graph import build_graph
@@ -43,7 +43,7 @@ class AgentRunner:
         run_id: str,
         session_id: str,
         message: str,
-        model: str = "claude-sonnet-4-6",
+        model: str = "deepseek-chat",
     ) -> None:
         await self._queue.put((run_id, session_id, message, model))
 
@@ -83,9 +83,10 @@ class AgentRunner:
         ]
         await self._store.save_message(session_id, run_id, role="user", content=message)
 
-        llm = ChatAnthropic(
+        llm = ChatOpenAI(
             model=model,
-            api_key=settings.anthropic_api_key,
+            api_key=settings.deepseek_api_key,
+            base_url="https://api.deepseek.com",
             timeout=60,
             max_retries=2,
         )

@@ -1,0 +1,17 @@
+services:
+  agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../skills:/app/skills
+      - ../data:/app/data
+      - ../workspace:/app/workspace
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      - AGENT_TIMEOUT_SECONDS=${AGENT_TIMEOUT_SECONDS:-600}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped

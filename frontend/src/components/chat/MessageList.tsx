@@ -38,8 +38,10 @@ function LiveStreamBlock({ block }: { block: StreamingBlock }) {
   )
 }
 
+const EMPTY_MESSAGES: Message[] = []
+
 export function MessageList({ sessionId }: { sessionId: string }) {
-  const messages = useChatStore((s) => s.messages[sessionId] ?? [])
+  const messages = useChatStore((s) => s.messages[sessionId] ?? EMPTY_MESSAGES)
   const streaming = useChatStore((s) => s.streaming)
   const bottomRef = useRef<HTMLDivElement>(null)
 

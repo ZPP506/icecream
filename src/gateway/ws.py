@@ -17,7 +17,7 @@ async def websocket_handler(websocket: WebSocket, session_id: str) -> None:
             raw = await websocket.receive_text()
             payload = json.loads(raw)
             message = payload.get("message", "")
-            model = payload.get("model", "claude-sonnet-4-6")
+            model = payload.get("model", "deepseek-chat")
 
             run_id = str(uuid.uuid4())
             await store.create_run(run_id, session_id)

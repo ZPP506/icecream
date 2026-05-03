@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.agent.runner import AgentRunner
@@ -79,6 +80,11 @@ def create_app(
 
     frontend = Path("frontend/dist")
     if frontend.exists():
-        app.mount("/ui", StaticFiles(directory=str(frontend), html=True), name="frontend")
+        app.mount("/ui/assets", StaticFiles(directory=str(frontend / "assets")), name="frontend-assets")
+
+        @app.get("/ui")
+        @app.get("/ui/{path:path}")
+        async def serve_spa(path: str = "") -> FileResponse:
+            return FileResponse(str(frontend / "index.html"))
 
     return app

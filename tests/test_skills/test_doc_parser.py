@@ -2,6 +2,8 @@ import importlib
 import pytest
 from pathlib import Path
 
+from skills.doc_parser.skill import _TRUNCATE_AT
+
 
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
@@ -43,5 +45,13 @@ def test_output_truncated_at_50k(workspace):
     tmp_path, m = workspace
     (tmp_path / "big.txt").write_text("x" * 60_000)
     result = m.parse_document.invoke({"path": "big.txt"})
-    assert len(result) <= 50_200
+    assert len(result) <= _TRUNCATE_AT + 100
     assert "truncated" in result
+
+
+def test_unsupported_file_type(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "binary.exe").write_bytes(b"\x00\x01")
+    result = m.parse_document.invoke({"path": "binary.exe"})
+    assert "error" in result.lower()
+    assert "unsupported" in result.lower()

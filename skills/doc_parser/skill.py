@@ -14,6 +14,7 @@ SKILL_META = SkillMeta(
 
 _TRUNCATE_AT = 50_000
 _ALLOWED_SUFFIXES = {".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".txt", ".md"}
+_CONVERTER = MarkItDown()
 
 
 def _resolve(path: str) -> Path | None:
@@ -26,8 +27,7 @@ def _resolve(path: str) -> Path | None:
 
 @tool
 def parse_document(path: str) -> str:
-    """Parse a document in the workspace and return its content as Markdown text.
-    Path is relative to the workspace root."""
+    """Parse a document in the workspace and return its content as Markdown text. Path is relative to the workspace root."""
     p = _resolve(path)
     if p is None:
         return "Error: path not allowed (must be inside workspace)"
@@ -36,10 +36,10 @@ def parse_document(path: str) -> str:
     if p.suffix.lower() not in _ALLOWED_SUFFIXES:
         return f"Error: unsupported file type: {p.suffix}"
     try:
-        result = MarkItDown().convert(str(p))
+        result = _CONVERTER.convert(str(p))
         text = result.text_content
         if len(text) > _TRUNCATE_AT:
-            text = text[:_TRUNCATE_AT] + "\n\n[… output truncated at 50 000 chars]"
+            text = text[:_TRUNCATE_AT] + f"\n\n[… output truncated at {_TRUNCATE_AT:,} chars]"
         return text
     except Exception as exc:
         return f"Error: failed to parse document: {exc}"

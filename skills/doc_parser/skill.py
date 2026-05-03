@@ -1,0 +1,48 @@
+from pathlib import Path
+
+from langchain_core.tools import tool
+from markitdown import MarkItDown
+
+from src.agent.skill_registry import SkillMeta
+from src.config import settings
+
+SKILL_META = SkillMeta(
+    name="doc_parser",
+    description="Parse documents (PDF, Word, Excel, CSV, etc.) and return their content as Markdown text",
+    version="1.0.0",
+)
+
+_TRUNCATE_AT = 50_000
+_ALLOWED_SUFFIXES = {".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".txt", ".md"}
+
+
+def _resolve(path: str) -> Path | None:
+    workspace = settings.workspace_path.resolve()
+    target = (workspace / path).resolve()
+    if not str(target).startswith(str(workspace)):
+        return None
+    return target
+
+
+@tool
+def parse_document(path: str) -> str:
+    """Parse a document in the workspace and return its content as Markdown text.
+    Path is relative to the workspace root."""
+    p = _resolve(path)
+    if p is None:
+        return "Error: path not allowed (must be inside workspace)"
+    if not p.exists():
+        return f"Error: file not found: {path}"
+    if p.suffix.lower() not in _ALLOWED_SUFFIXES:
+        return f"Error: unsupported file type: {p.suffix}"
+    try:
+        result = MarkItDown().convert(str(p))
+        text = result.text_content
+        if len(text) > _TRUNCATE_AT:
+            text = text[:_TRUNCATE_AT] + "\n\n[… output truncated at 50 000 chars]"
+        return text
+    except Exception as exc:
+        return f"Error: failed to parse document: {exc}"
+
+
+TOOLS = [parse_document]

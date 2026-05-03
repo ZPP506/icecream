@@ -9,7 +9,7 @@ from src.config import settings
 
 SKILL_META = SkillMeta(
     name="speech_writer",
-    description="Generate speech scripts from a topic and reference files. Currently provides outline_speech.",
+    description="Generate speech scripts from a topic and reference files. Tools: outline_speech, write_speech.",
     version="1.0.0",
 )
 
@@ -85,4 +85,53 @@ def outline_speech(
     return save_path
 
 
-TOOLS = [outline_speech]
+@tool
+def write_speech(
+    outline_path: str,
+    output_path: str = "",
+    files: list[str] | None = None,
+) -> str:
+    """Write a full speech from an outline file and save it to the workspace. Returns the saved file path on success, or an error string on failure. outline_path: workspace-relative path to the outline Markdown file. output_path: workspace-relative save path (default: outline_path with _outline.md suffix replaced by .md, or _speech.md appended). files: optional workspace-relative reference file paths."""
+    p = _resolve(outline_path)
+    if p is None:
+        return "Error: path not allowed (must be inside workspace)"
+    if not p.exists():
+        return f"Error: file not found: {outline_path}"
+
+    outline_content = p.read_text(encoding="utf-8")
+    file_contents, err = _read_files(files or [])
+    if err:
+        return err
+
+    prompt = (
+        "你是一位专业的演讲撰稿人。请根据大纲和参考材料撰写完整讲稿。\n\n"
+        f"大纲：\n{outline_content}\n\n"
+        f"参考材料：\n{file_contents if file_contents else '（无）'}\n\n"
+        "要求：\n"
+        "- 使用自然的口语化表达\n"
+        "- 开场要有吸引力的钩子\n"
+        "- 每节之间有流畅的过渡语\n"
+        "- 结尾有力，给听众留下深刻印象\n"
+        "- 保持与大纲一致的章节结构（使用相同的 Markdown 标题）"
+    )
+    try:
+        content = _llm().invoke(prompt).content
+    except Exception as exc:
+        return f"Error: LLM call failed: {exc}"
+
+    if not output_path:
+        if outline_path.endswith("_outline.md"):
+            output_path = outline_path[: -len("_outline.md")] + ".md"
+        else:
+            base = outline_path[:-3] if outline_path.endswith(".md") else outline_path
+            output_path = base + "_speech.md"
+
+    out = _resolve(output_path)
+    if out is None:
+        return "Error: output path not allowed (must be inside workspace)"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(content, encoding="utf-8")
+    return output_path
+
+
+TOOLS = [outline_speech, write_speech]

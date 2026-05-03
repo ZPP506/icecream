@@ -88,3 +88,43 @@ def test_outline_speech_blocks_output_path_traversal(workspace):
             "duration_minutes": 20, "output_path": "../../evil.md",
         })
     assert "error" in result.lower()
+
+
+def test_write_speech_saves_file(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "speeches").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "speeches" / "ai_outline.md").write_text(
+        "# 大纲\n## 开场\n要点", encoding="utf-8"
+    )
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 讲稿\n## 开场\n大家好..."
+        result = m.write_speech.invoke({
+            "outline_path": "speeches/ai_outline.md",
+            "output_path": "",
+        })
+    assert result == "speeches/ai.md"
+    assert (tmp_path / result).exists()
+    assert "大家好" in (tmp_path / result).read_text(encoding="utf-8")
+
+
+def test_write_speech_missing_outline(workspace):
+    _, m = workspace
+    result = m.write_speech.invoke({
+        "outline_path": "speeches/nonexistent.md",
+        "output_path": "",
+    })
+    assert "error" in result.lower()
+    assert "not found" in result.lower()
+
+
+def test_write_speech_custom_output_path(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "outline.md").write_text("# 大纲\n## 第一节", encoding="utf-8")
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 讲稿内容"
+        result = m.write_speech.invoke({
+            "outline_path": "outline.md",
+            "output_path": "speeches/custom.md",
+        })
+    assert result == "speeches/custom.md"
+    assert (tmp_path / "speeches" / "custom.md").exists()

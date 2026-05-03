@@ -142,3 +142,66 @@ def test_write_speech_derives_path_from_non_outline(workspace):
         })
     assert result == "speeches/talk_speech.md"
     assert (tmp_path / "speeches" / "talk_speech.md").exists()
+
+
+def test_revise_section_updates_file(workspace):
+    tmp_path, m = workspace
+    speech = "# 我的演讲\n\n## 开场\n大家好。\n\n## 结尾\n谢谢大家。"
+    (tmp_path / "speech.md").write_text(speech, encoding="utf-8")
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = (
+            "# 我的演讲\n\n## 开场\n修改后的开场内容。\n\n## 结尾\n谢谢大家。"
+        )
+        result = m.revise_section.invoke({
+            "speech_path": "speech.md",
+            "section": "开场",
+            "instruction": "更有力，加入具体数据",
+            "output_path": "",
+        })
+    assert result == "speech.md"
+    updated = (tmp_path / "speech.md").read_text(encoding="utf-8")
+    assert "修改后的开场内容" in updated
+
+
+def test_revise_section_not_found(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "speech.md").write_text(
+        "# 演讲\n\n## 开场\n内容。\n\n## 结尾\n再见。", encoding="utf-8"
+    )
+    result = m.revise_section.invoke({
+        "speech_path": "speech.md",
+        "section": "不存在的章节",
+        "instruction": "修改",
+        "output_path": "",
+    })
+    assert "error" in result.lower()
+    assert "not found" in result.lower()
+    assert "开场" in result
+
+
+def test_revise_section_missing_file(workspace):
+    _, m = workspace
+    result = m.revise_section.invoke({
+        "speech_path": "ghost.md",
+        "section": "开场",
+        "instruction": "修改",
+        "output_path": "",
+    })
+    assert "error" in result.lower()
+    assert "not found" in result.lower()
+
+
+def test_revise_section_custom_output_path(workspace):
+    tmp_path, m = workspace
+    speech = "# 演讲\n\n## 开场\n内容。"
+    (tmp_path / "speech.md").write_text(speech, encoding="utf-8")
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 演讲\n\n## 开场\n新内容。"
+        result = m.revise_section.invoke({
+            "speech_path": "speech.md",
+            "section": "开场",
+            "instruction": "改写",
+            "output_path": "speeches/revised.md",
+        })
+    assert result == "speeches/revised.md"
+    assert (tmp_path / "speeches" / "revised.md").exists()

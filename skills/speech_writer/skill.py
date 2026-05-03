@@ -9,7 +9,7 @@ from src.config import settings
 
 SKILL_META = SkillMeta(
     name="speech_writer",
-    description="Generate speech scripts from a topic and reference files. Tools: outline_speech, write_speech.",
+    description="Generate speech scripts from a topic and reference files. Tools: outline_speech, write_speech, revise_section.",
     version="1.0.0",
 )
 
@@ -134,4 +134,45 @@ def write_speech(
     return output_path
 
 
-TOOLS = [outline_speech, write_speech]
+@tool
+def revise_section(
+    speech_path: str,
+    section: str,
+    instruction: str,
+    output_path: str = "",
+) -> str:
+    """Revise a specific section of a speech file and save the result. Returns the saved file path on success, or an error string on failure. speech_path: workspace-relative path to the speech Markdown file. section: heading name to revise (without # prefix, e.g. '开场'). instruction: how to revise the section. output_path: workspace-relative save path (default: overwrites speech_path)."""
+    p = _resolve(speech_path)
+    if p is None:
+        return "Error: path not allowed (must be inside workspace)"
+    if not p.exists():
+        return f"Error: file not found: {speech_path}"
+
+    speech_content = p.read_text(encoding="utf-8")
+    headings = re.findall(r"^#{1,3}\s+(.+)$", speech_content, re.MULTILINE)
+    if section not in headings:
+        available = ", ".join(f"'{h}'" for h in headings) if headings else "（无标题）"
+        return f"Error: section '{section}' not found. Available sections: {available}"
+
+    prompt = (
+        "你是一位专业的演讲撰稿人。请按照修改指令修订讲稿中的指定章节，其余章节保持原样不变。\n\n"
+        f"完整讲稿：\n{speech_content}\n\n"
+        f"需要修改的章节：{section}\n"
+        f"修改要求：{instruction}\n\n"
+        "请返回修改后的完整讲稿（Markdown 格式）。"
+    )
+    try:
+        content = _llm().invoke(prompt).content
+    except Exception as exc:
+        return f"Error: LLM call failed: {exc}"
+
+    save_path = output_path or speech_path
+    out = _resolve(save_path)
+    if out is None:
+        return "Error: output path not allowed (must be inside workspace)"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(content, encoding="utf-8")
+    return save_path
+
+
+TOOLS = [outline_speech, write_speech, revise_section]

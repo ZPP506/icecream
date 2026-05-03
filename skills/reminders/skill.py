@@ -133,8 +133,8 @@ def delete_reminder(reminder_id: str) -> str:
 
     if target["scheduler"] == "at" and target.get("at_job_id") is not None:
         subprocess.run(
-            f"atrm {target['at_job_id']}",
-            shell=True, capture_output=True, text=True, timeout=10,
+            ["atrm", str(target["at_job_id"])],
+            capture_output=True, text=True, timeout=10,
         )
     elif target["scheduler"] == "cron":
         script_path = _INDEX_PATH.parent / f"{reminder_id}.sh"
@@ -143,7 +143,7 @@ def delete_reminder(reminder_id: str) -> str:
 
     updated = [e for e in entries if e["id"] != reminder_id]
     _write_index(updated)
-    return f"已删除提醒 [{reminder_id}]：{target['message']}（原定 {target['scheduled_at']}）"
+    return f"已删除提醒 [{reminder_id}]：{target.get('message', '?')}（原定 {target.get('scheduled_at', '?')}）"
 
 
 TOOLS = [create_reminder, list_reminders, delete_reminder]

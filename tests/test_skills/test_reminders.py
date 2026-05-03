@@ -122,7 +122,8 @@ def test_delete_reminder_removes_at_job_and_index_entry():
         result = m.delete_reminder.invoke({"reminder_id": "a1b2c3d4"})
     assert "a1b2c3d4" in result or "买车" in result
     cmd = mock_run.call_args[0][0]
-    assert "atrm" in cmd and "42" in cmd
+    assert "atrm" in cmd  # works for both str and list
+    assert "42" in str(cmd)  # convert list to str for the check
     assert m._read_index() == []
 
 

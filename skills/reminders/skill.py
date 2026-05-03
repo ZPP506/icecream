@@ -113,7 +113,7 @@ def list_reminders() -> str:
     lines = ["待执行的提醒："]
     for e in entries:
         lines.append(
-            f"  [{e['id']}] {e['scheduled_at']} — {e['message']} ({e['scheduler']})"
+            f"  [{e.get('id', '?')}] {e.get('scheduled_at', '?')} — {e.get('message', '?')} ({e.get('scheduler', '?')})"
         )
     return "\n".join(lines)
 

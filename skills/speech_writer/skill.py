@@ -88,8 +88,8 @@ def outline_speech(
 @tool
 def write_speech(
     outline_path: str,
-    output_path: str = "",
     files: list[str] | None = None,
+    output_path: str = "",
 ) -> str:
     """Write a full speech from an outline file and save it to the workspace. Returns the saved file path on success, or an error string on failure. outline_path: workspace-relative path to the outline Markdown file. output_path: workspace-relative save path (default: outline_path with _outline.md suffix replaced by .md, or _speech.md appended). files: optional workspace-relative reference file paths."""
     p = _resolve(outline_path)

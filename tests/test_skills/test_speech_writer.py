@@ -128,3 +128,17 @@ def test_write_speech_custom_output_path(workspace):
         })
     assert result == "speeches/custom.md"
     assert (tmp_path / "speeches" / "custom.md").exists()
+
+
+def test_write_speech_derives_path_from_non_outline(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "speeches").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "speeches" / "talk.md").write_text("# 大纲\n## 开场", encoding="utf-8")
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 讲稿"
+        result = m.write_speech.invoke({
+            "outline_path": "speeches/talk.md",
+            "output_path": "",
+        })
+    assert result == "speeches/talk_speech.md"
+    assert (tmp_path / "speeches" / "talk_speech.md").exists()

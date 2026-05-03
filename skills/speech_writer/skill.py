@@ -9,7 +9,7 @@ from src.config import settings
 
 SKILL_META = SkillMeta(
     name="speech_writer",
-    description="Generate speech scripts from a topic and reference files. Tools: outline_speech, write_speech, revise_section.",
+    description="Generate speech scripts from a topic and reference files. Currently provides outline_speech.",
     version="1.0.0",
 )
 
@@ -43,11 +43,12 @@ def _read_files(paths: list[str]) -> tuple[str, str | None]:
         if not resolved.exists():
             return "", f"Error: file not found: {p}"
         parts.append(f"--- {p} ---\n{resolved.read_text(encoding='utf-8')}")
-    return "\n\n".join(parts) if parts else "（无）", None
+    return "\n\n".join(parts), None
 
 
 def _slug(text: str) -> str:
-    return re.sub(r'[\\/:*?"<>|\s]', "_", text.strip())[:50]
+    s = re.sub(r'[\\/:*?"<>|\s]', "_", text.strip())
+    return re.sub(r"_+", "_", s).strip("_")[:50]
 
 
 @tool
@@ -58,8 +59,7 @@ def outline_speech(
     output_path: str = "",
     files: list[str] | None = None,
 ) -> str:
-    """Generate a structured speech outline and save it to the workspace.
-    topic: speech topic. style: speech style (e.g. 正式演讲, 技术分享, 通用). duration_minutes: target duration in minutes. output_path: workspace-relative save path (default: speeches/<topic>_outline.md). files: optional list of workspace-relative reference file paths."""
+    """Generate a structured speech outline and save it as a Markdown file in the workspace. Returns the saved file path on success, or an error string on failure. topic: speech subject. style: presentation style such as 正式演讲, 技术分享, or 通用 (default). duration_minutes: target length in minutes (default 20). output_path: workspace-relative destination, default speeches/<topic>_outline.md. files: optional workspace-relative reference file paths."""
     file_contents, err = _read_files(files or [])
     if err:
         return err
@@ -67,7 +67,7 @@ def outline_speech(
     prompt = (
         f"你是一位专业的演讲撰稿人。请根据以下信息生成演讲大纲。\n\n"
         f"主题：{topic}\n风格：{style}\n时长：{duration_minutes} 分钟\n\n"
-        f"参考材料：\n{file_contents}\n\n"
+        f"参考材料：\n{file_contents if file_contents else '（无）'}\n\n"
         "请用 Markdown 格式输出大纲，包含：\n"
         "- 演讲标题\n- 各章节标题及预计时长\n- 每节的 3-5 个核心要点\n- 章节间过渡提示"
     )

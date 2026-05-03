@@ -22,7 +22,7 @@ def test_outline_speech_saves_file(workspace):
             "topic": "人工智能", "style": "通用",
             "duration_minutes": 20, "output_path": "",
         })
-    assert "speeches/" in result
+    assert result == "speeches/人工智能_outline.md"
     assert (tmp_path / result).exists()
     assert (tmp_path / result).read_text(encoding="utf-8") == "# 测试大纲\n## 开场\n要点一"
 
@@ -47,13 +47,24 @@ def test_outline_speech_reads_reference_files(workspace):
     assert "机器学习笔记内容" in captured["prompt"]
 
 
+def test_outline_speech_no_files(workspace):
+    tmp_path, m = workspace
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 大纲"
+        result = m.outline_speech.invoke({
+            "topic": "测试", "style": "通用",
+            "duration_minutes": 10, "output_path": "speeches/test.md",
+        })
+    assert result == "speeches/test.md"
+    assert (tmp_path / "speeches" / "test.md").exists()
+
+
 def test_outline_speech_blocks_path_traversal(workspace):
     _, m = workspace
-    with patch("skills.speech_writer.skill.ChatOpenAI"):
-        result = m.outline_speech.invoke({
-            "topic": "test", "files": ["../../etc/passwd"],
-            "style": "通用", "duration_minutes": 20, "output_path": "",
-        })
+    result = m.outline_speech.invoke({
+        "topic": "test", "files": ["../../etc/passwd"],
+        "style": "通用", "duration_minutes": 20, "output_path": "",
+    })
     assert "error" in result.lower()
 
 
@@ -66,3 +77,14 @@ def test_outline_speech_missing_reference_file(workspace):
         })
     assert "error" in result.lower()
     assert "not found" in result.lower()
+
+
+def test_outline_speech_blocks_output_path_traversal(workspace):
+    _, m = workspace
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 大纲"
+        result = m.outline_speech.invoke({
+            "topic": "test", "style": "通用",
+            "duration_minutes": 20, "output_path": "../../evil.md",
+        })
+    assert "error" in result.lower()

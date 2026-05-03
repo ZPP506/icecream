@@ -118,4 +118,32 @@ def list_reminders() -> str:
     return "\n".join(lines)
 
 
-TOOLS = [create_reminder, list_reminders]
+@tool
+def delete_reminder(reminder_id: str) -> str:
+    """Delete a pending reminder by its id.
+
+    Args:
+        reminder_id: The 8-character id returned when the reminder was created.
+                     Use list_reminders() to see all ids.
+    """
+    entries = _read_index()
+    target = next((e for e in entries if e["id"] == reminder_id), None)
+    if target is None:
+        return f"找不到 id 为 {reminder_id!r} 的提醒。"
+
+    if target["scheduler"] == "at" and target.get("at_job_id") is not None:
+        subprocess.run(
+            f"atrm {target['at_job_id']}",
+            shell=True, capture_output=True, text=True, timeout=10,
+        )
+    elif target["scheduler"] == "cron":
+        script_path = _INDEX_PATH.parent / f"{reminder_id}.sh"
+        if script_path.exists():
+            script_path.unlink()
+
+    updated = [e for e in entries if e["id"] != reminder_id]
+    _write_index(updated)
+    return f"已删除提醒 [{reminder_id}]：{target['message']}（原定 {target['scheduled_at']}）"
+
+
+TOOLS = [create_reminder, list_reminders, delete_reminder]

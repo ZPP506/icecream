@@ -111,3 +111,35 @@ def test_list_reminders_shows_entries():
     assert "买菜" in result
     assert "a1b2c3d4" in result
     assert "e5f6a7b8" in result
+
+
+def test_delete_reminder_removes_at_job_and_index_entry():
+    m._write_index([
+        {"id": "a1b2c3d4", "message": "买车", "scheduled_at": "2099-05-04T09:00:00",
+         "at_job_id": 42, "scheduler": "at", "created_at": "2026-05-03T10:00:00"},
+    ])
+    with patch("subprocess.run", return_value=_cron_ok()) as mock_run:
+        result = m.delete_reminder.invoke({"reminder_id": "a1b2c3d4"})
+    assert "a1b2c3d4" in result or "买车" in result
+    cmd = mock_run.call_args[0][0]
+    assert "atrm" in cmd and "42" in cmd
+    assert m._read_index() == []
+
+
+def test_delete_reminder_unknown_id():
+    m._write_index([])
+    result = m.delete_reminder.invoke({"reminder_id": "nonexistent"})
+    assert "找不到" in result
+
+
+def test_delete_cron_reminder_removes_script_file():
+    script_path = m._INDEX_PATH.parent / "a1b2c3d4.sh"
+    m._INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text("#!/bin/bash\necho hi\n")
+    m._write_index([
+        {"id": "a1b2c3d4", "message": "买车", "scheduled_at": "2099-05-04T09:00:00",
+         "at_job_id": None, "scheduler": "cron", "created_at": "2026-05-03T10:00:00"},
+    ])
+    with patch("subprocess.run", return_value=_cron_ok()):
+        m.delete_reminder.invoke({"reminder_id": "a1b2c3d4"})
+    assert not script_path.exists()

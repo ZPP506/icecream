@@ -11,7 +11,7 @@ class AgentRequest(BaseModel):
     message: str
     session_id: str | None = None
     idempotency_key: str | None = None
-    model: str = "claude-sonnet-4-6"
+    model: str = "deepseek-chat"
 
 
 @router.post("/agent", status_code=202)

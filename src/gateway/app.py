@@ -12,7 +12,6 @@ from src.config import settings
 from src.gateway.routes.agent import router as agent_router
 from src.gateway.routes.sessions import router as sessions_router
 from src.gateway.routes.skills import router as skills_router
-from src.gateway.routes.upload import router as upload_router
 from src.gateway.ws import websocket_handler
 from src.store.session_store import SessionStore
 
@@ -74,7 +73,6 @@ def create_app(
     app.include_router(agent_router)
     app.include_router(sessions_router)
     app.include_router(skills_router)
-    app.include_router(upload_router)
 
     @app.websocket("/ws/{session_id}")
     async def ws_endpoint(websocket: WebSocket, session_id: str):

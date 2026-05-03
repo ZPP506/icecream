@@ -48,11 +48,3 @@ export async function postSkillReload(name: string): Promise<void> {
   const res = await fetch(`/skills/${name}/reload`, { method: 'POST' })
   if (!res.ok) throw new Error(await res.text())
 }
-
-export async function uploadFile(file: File): Promise<{ path: string; size: number }> {
-  const form = new FormData()
-  form.append('file', file)
-  const res = await fetch('/api/upload', { method: 'POST', body: form })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
-}

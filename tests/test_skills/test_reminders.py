@@ -144,3 +144,13 @@ def test_delete_cron_reminder_removes_script_file():
     with patch("subprocess.run", return_value=_cron_ok()):
         m.delete_reminder.invoke({"reminder_id": "a1b2c3d4"})
     assert not script_path.exists()
+
+
+def test_reminders_skill_discovered_by_registry():
+    from src.agent.skill_registry import SkillRegistry
+    registry = SkillRegistry(skills_dir="skills")
+    registry.load_all()
+    tool_names = [t.name for t in registry.get_tools()]
+    assert "create_reminder" in tool_names
+    assert "list_reminders" in tool_names
+    assert "delete_reminder" in tool_names

@@ -205,3 +205,30 @@ def test_revise_section_custom_output_path(workspace):
         })
     assert result == "speeches/revised.md"
     assert (tmp_path / "speeches" / "revised.md").exists()
+
+
+def test_revise_section_blocks_path_traversal(workspace):
+    _, m = workspace
+    result = m.revise_section.invoke({
+        "speech_path": "../../etc/passwd",
+        "section": "开场",
+        "instruction": "修改",
+        "output_path": "",
+    })
+    assert "error" in result.lower()
+    assert "not allowed" in result.lower()
+
+
+def test_revise_section_blocks_output_path_traversal(workspace):
+    tmp_path, m = workspace
+    (tmp_path / "speech.md").write_text("# 演讲\n\n## 开场\n内容。", encoding="utf-8")
+    with patch("skills.speech_writer.skill.ChatOpenAI") as mock_cls:
+        mock_cls.return_value.invoke.return_value.content = "# 演讲\n\n## 开场\n新内容。"
+        result = m.revise_section.invoke({
+            "speech_path": "speech.md",
+            "section": "开场",
+            "instruction": "改写",
+            "output_path": "../../evil.md",
+        })
+    assert "error" in result.lower()
+    assert "not allowed" in result.lower()

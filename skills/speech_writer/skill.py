@@ -149,7 +149,7 @@ def revise_section(
         return f"Error: file not found: {speech_path}"
 
     speech_content = p.read_text(encoding="utf-8")
-    headings = re.findall(r"^#{1,3}\s+(.+)$", speech_content, re.MULTILINE)
+    headings = [h.rstrip() for h in re.findall(r"^#{1,3}\s+(.+)$", speech_content, re.MULTILINE)]
     if section not in headings:
         available = ", ".join(f"'{h}'" for h in headings) if headings else "（无标题）"
         return f"Error: section '{section}' not found. Available sections: {available}"

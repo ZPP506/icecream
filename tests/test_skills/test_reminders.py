@@ -13,13 +13,13 @@ def test_read_index_returns_empty_list_when_file_missing():
     assert m._read_index() == []
 
 
-def test_write_then_read_index_roundtrip(tmp_path):
+def test_write_then_read_index_roundtrip():
     entries = [{"id": "abc", "message": "test"}]
     m._write_index(entries)
     assert m._read_index() == entries
 
 
-def test_write_index_creates_parent_dirs(tmp_path):
+def test_write_index_creates_parent_dirs():
     m._write_index([])
     assert m._INDEX_PATH.exists()
 

@@ -104,4 +104,18 @@ def create_reminder(message: str, when_iso: str) -> str:
     return f"已设置提醒：{message}，时间：{scheduled_str}（{job_info}，id: {reminder_id}）"
 
 
-TOOLS = [create_reminder]
+@tool
+def list_reminders() -> str:
+    """List all pending reminders."""
+    entries = _read_index()
+    if not entries:
+        return "没有待执行的提醒。"
+    lines = ["待执行的提醒："]
+    for e in entries:
+        lines.append(
+            f"  [{e['id']}] {e['scheduled_at']} — {e['message']} ({e['scheduler']})"
+        )
+    return "\n".join(lines)
+
+
+TOOLS = [create_reminder, list_reminders]

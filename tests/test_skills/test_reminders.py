@@ -92,3 +92,22 @@ def test_create_reminder_falls_back_to_cron_when_at_unavailable():
         result = m.create_reminder.invoke({"message": "买车", "when_iso": "2099-05-04T09:00:00"})
     entries = m._read_index()
     assert entries[0]["scheduler"] == "cron"
+
+
+def test_list_reminders_empty():
+    result = m.list_reminders.invoke({})
+    assert "没有" in result
+
+
+def test_list_reminders_shows_entries():
+    m._write_index([
+        {"id": "a1b2c3d4", "message": "买车", "scheduled_at": "2099-05-04T09:00:00",
+         "at_job_id": 42, "scheduler": "at", "created_at": "2026-05-03T10:00:00"},
+        {"id": "e5f6a7b8", "message": "买菜", "scheduled_at": "2099-05-05T08:00:00",
+         "at_job_id": 43, "scheduler": "at", "created_at": "2026-05-03T11:00:00"},
+    ])
+    result = m.list_reminders.invoke({})
+    assert "买车" in result
+    assert "买菜" in result
+    assert "a1b2c3d4" in result
+    assert "e5f6a7b8" in result

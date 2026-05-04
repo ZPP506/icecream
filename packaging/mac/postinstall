@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Launch the app on first install — opens setup wizard in browser
+/Applications/ChatBotAgent/chatbot-agent --host 127.0.0.1 --port 8000 &
+sleep 2
+open "http://localhost:8000/ui/setup"

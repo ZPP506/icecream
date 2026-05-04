@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 
 export function SetupPage() {
+  const navigate = useNavigate()
   const [anthropic, setAnthropic] = useState('')
   const [deepseek, setDeepseek] = useState('')
   const [tavily, setTavily] = useState('')
@@ -23,9 +25,10 @@ export function SetupPage() {
         }),
       })
       if (!res.ok) throw new Error(await res.text())
-      window.location.href = '/ui/'
+      navigate('/')
     } catch (err) {
-      setError(String(err))
+      const msg = err instanceof Error ? err.message : 'An error occurred'
+      setError(msg === 'Failed to fetch' ? '网络错误，请检查本地后端是否正在运行。' : msg)
     } finally {
       setSaving(false)
     }
@@ -48,6 +51,7 @@ export function SetupPage() {
               value={anthropic}
               onChange={e => setAnthropic(e.target.value)}
               placeholder="sk-ant-..."
+              required
               className="w-full rounded-md border bg-background px-3 py-2 text-sm"
             />
           </div>

@@ -66,3 +66,16 @@ async def test_get_setup_status_missing_keys(local_app, tmp_path):
             resp = await client.get("/setup/status")
     assert resp.status_code == 200
     assert resp.json()["configured"] is False
+
+
+async def test_save_keys_rejects_empty_anthropic_key(local_app, tmp_path):
+    with patch("src.gateway.routes.setup.ENV_FILE_PATH", tmp_path / ".env"):
+        async with AsyncClient(transport=ASGITransport(app=local_app), base_url="http://test") as client:
+            resp = await client.post("/setup/save-keys", json={"anthropic_api_key": "", "deepseek_api_key": "", "tavily_api_key": ""})
+    assert resp.status_code == 422
+
+
+async def test_get_setup_status_returns_403_in_cloud_mode(cloud_app):
+    async with AsyncClient(transport=ASGITransport(app=cloud_app), base_url="http://test") as client:
+        resp = await client.get("/setup/status")
+    assert resp.status_code == 403

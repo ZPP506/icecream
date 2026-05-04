@@ -10,6 +10,7 @@ from src.agent.skill_registry import SkillRegistry
 from src.channels.router import ChannelRouter
 from src.config import settings
 from src.gateway.routes.agent import router as agent_router
+from src.gateway.routes.health import router as health_router
 from src.gateway.routes.sessions import router as sessions_router
 from src.gateway.routes.skills import router as skills_router
 from src.gateway.ws import websocket_handler
@@ -70,6 +71,7 @@ def create_app(
     if channel_router is not None:
         app.state.channel_router = channel_router
 
+    app.include_router(health_router)
     app.include_router(agent_router)
     app.include_router(sessions_router)
     app.include_router(skills_router)

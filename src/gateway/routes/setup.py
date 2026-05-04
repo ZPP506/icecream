@@ -37,7 +37,8 @@ async def setup_status():
     if not ENV_FILE_PATH.exists():
         return {"configured": False}
     content = ENV_FILE_PATH.read_text()
-    configured = len(
-        [l for l in content.splitlines() if l.startswith("ANTHROPIC_API_KEY=") and l.split("=", 1)[1].strip()]
-    ) > 0
+    configured = any(
+        l.startswith("ANTHROPIC_API_KEY=") and l.split("=", 1)[1].strip()
+        for l in content.splitlines()
+    )
     return {"configured": configured}

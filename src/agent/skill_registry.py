@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
+from src.config import settings, LOCAL_ONLY_SKILLS
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,9 @@ class SkillRegistry:
     def load_all(self) -> None:
         for skill_dir in sorted(self._skills_dir.iterdir()):
             if skill_dir.is_dir() and (skill_dir / "skill.py").exists():
+                if settings.backend_mode == "cloud" and skill_dir.name in LOCAL_ONLY_SKILLS:
+                    logger.info("Skipping local-only skill %s in cloud mode", skill_dir.name)
+                    continue
                 self._load_skill(skill_dir)
 
     def _load_skill(self, skill_dir: Path) -> None:

@@ -57,3 +57,42 @@ def test_broken_skill_does_not_crash_registry(tmp_path: Path):
     registry = SkillRegistry(tmp_path)
     registry.load_all()  # must not raise
     assert registry.list_skills() == []
+
+
+def test_cloud_mode_excludes_local_only_skills(tmp_path, monkeypatch):
+    # Create fake file_ops and web_search skills
+    for skill_name in ("file_ops", "web_search"):
+        skill_dir = tmp_path / skill_name
+        skill_dir.mkdir()
+        (skill_dir / "__init__.py").write_text("")
+        (skill_dir / "skill.py").write_text(
+            f"""
+from src.agent.skill_registry import SkillMeta
+from langchain_core.tools import tool
+
+SKILL_META = SkillMeta(name="{skill_name}", description="{skill_name} desc")
+
+@tool
+def dummy_{skill_name}(x: str) -> str:
+    "dummy"
+    return x
+
+TOOLS = [dummy_{skill_name}]
+"""
+        )
+
+    monkeypatch.setenv("BACKEND_MODE", "cloud")
+    from importlib import reload
+    import src.config as cfg_mod
+    reload(cfg_mod)
+    import src.agent.skill_registry as sr_mod
+    reload(sr_mod)
+
+    from src.agent.skill_registry import SkillRegistry
+    reg = SkillRegistry(tmp_path)
+    reg.load_all()
+
+    tools = reg.get_tools()
+    tool_names = [t.name for t in tools]
+    assert "dummy_web_search" in tool_names
+    assert "dummy_file_ops" not in tool_names

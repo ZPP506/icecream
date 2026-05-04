@@ -30,6 +30,6 @@ class Settings(BaseSettings):
         return Path(self.database_url)
 
 
-settings = Settings()
-
 LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell"})
+
+settings = Settings()

@@ -1,5 +1,6 @@
 # src/config.py
 from pathlib import Path
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,7 @@ class Settings(BaseSettings):
     workspace_dir: str = "workspace"
     agent_timeout_seconds: int = 600
     log_level: str = "INFO"
+    backend_mode: Literal["local", "cloud"] = "local"
 
     @property
     def skills_path(self) -> Path:

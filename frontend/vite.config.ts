@@ -17,6 +17,8 @@ export default defineConfig({
       '/stream': 'http://localhost:8000',
       '/skills': 'http://localhost:8000',
       '/sessions': 'http://localhost:8000',
+      '/setup': 'http://localhost:8000',
+      '/health': 'http://localhost:8000',
     },
   },
 })

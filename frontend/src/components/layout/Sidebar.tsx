@@ -1,4 +1,4 @@
-import { MessageSquare, PlusCircle, Trash2, Wrench } from 'lucide-react'
+import { Download, MessageSquare, PlusCircle, Trash2, Wrench } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -10,7 +10,7 @@ export function Sidebar() {
 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r bg-muted/30">
-      <div className="flex items-center border-b p-3">
+      <div className="flex items-center gap-1 border-b p-3">
         <NavLink
           to="/skills"
           className={({ isActive }) =>
@@ -21,6 +21,17 @@ export function Sidebar() {
           }
         >
           <Wrench size={15} /> Skills
+        </NavLink>
+        <NavLink
+          to="/install"
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted',
+              isActive && 'bg-muted'
+            )
+          }
+        >
+          <Download size={15} /> 本地安装
         </NavLink>
       </div>
 

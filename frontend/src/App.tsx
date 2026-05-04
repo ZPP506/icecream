@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { ChatPage } from '@/components/chat/ChatPage'
 import { SkillsPage } from '@/components/skills/SkillsPage'
 import { SetupPage } from '@/components/setup/SetupPage'
+import { InstallPage } from '@/components/install/InstallPage'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<ChatPage />} />
           <Route path="skills" element={<SkillsPage />} />
+          <Route path="install" element={<InstallPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

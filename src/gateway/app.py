@@ -12,6 +12,7 @@ from src.config import settings
 from src.gateway.routes.agent import router as agent_router
 from src.gateway.routes.health import router as health_router
 from src.gateway.routes.sessions import router as sessions_router
+from src.gateway.routes.setup import router as setup_router
 from src.gateway.routes.skills import router as skills_router
 from src.gateway.ws import websocket_handler
 from src.store.session_store import SessionStore
@@ -74,6 +75,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(agent_router)
     app.include_router(sessions_router)
+    app.include_router(setup_router)
     app.include_router(skills_router)
 
     @app.websocket("/ws/{session_id}")

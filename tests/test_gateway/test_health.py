@@ -30,3 +30,12 @@ async def test_health_cors_header(app):
             headers={"Origin": "https://example.com", "Access-Control-Request-Method": "GET"},
         )
     assert resp.headers.get("access-control-allow-origin") == "*"
+
+
+async def test_health_get_cors_header(app):
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        resp = await client.get(
+            "/health",
+            headers={"Origin": "https://example.com"},
+        )
+    assert resp.headers.get("access-control-allow-origin") == "*"

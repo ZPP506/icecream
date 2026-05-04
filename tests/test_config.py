@@ -1,5 +1,5 @@
-import os
 import pytest
+from pydantic import ValidationError
 from src.config import Settings
 
 
@@ -8,15 +8,13 @@ def test_default_backend_mode_is_local():
     assert s.backend_mode == "local"
 
 
-def test_backend_mode_from_env():
-    os.environ["BACKEND_MODE"] = "cloud"
+def test_backend_mode_from_env(monkeypatch):
+    monkeypatch.setenv("BACKEND_MODE", "cloud")
     s = Settings()
     assert s.backend_mode == "cloud"
-    del os.environ["BACKEND_MODE"]
 
 
-def test_invalid_backend_mode_raises():
-    os.environ["BACKEND_MODE"] = "invalid"
-    with pytest.raises(Exception):
+def test_invalid_backend_mode_raises(monkeypatch):
+    monkeypatch.setenv("BACKEND_MODE", "invalid")
+    with pytest.raises(ValidationError):
         Settings()
-    del os.environ["BACKEND_MODE"]

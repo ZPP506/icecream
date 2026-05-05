@@ -13,6 +13,9 @@ frontend/dist/
 data/
 workspace/
 
+# Python venvs
+.venv-x86/
+
 # PyInstaller
 dist/
 build/

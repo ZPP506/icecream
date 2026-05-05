@@ -10,8 +10,6 @@ function detectOS(): 'mac' | 'windows' | 'linux' {
   return 'linux'
 }
 
-const GITLAB_RELEASES = 'https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/releases'
-
 const INSTALL_CMDS: Record<'mac' | 'linux', string> = {
   mac: `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/mac/install.sh | sh`,
   linux: `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh`,

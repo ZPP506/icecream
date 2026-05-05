@@ -4,27 +4,22 @@ set -euo pipefail
 APP_NAME="chatbot-agent"
 INSTALL_DIR="$HOME/.local/share/$APP_NAME"
 BIN_DIR="$HOME/.local/bin"
-GITEE_REPO="sensetimelib/chat-bot-agent"
+GITLAB_PROJECT_URL="https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent"
 TARBALL="$APP_NAME-linux-x64.tar.gz"
 
-# 获取最新 Release 的附件下载地址
-echo "Fetching latest release info..."
-RELEASE_JSON=$(curl -fsSL "https://gitee.com/api/v5/repos/${GITEE_REPO}/releases/latest")
-VERSION=$(echo "$RELEASE_JSON" | grep -o '"tag_name":"[^"]*"' | cut -d'"' -f4)
-DOWNLOAD_URL=$(echo "$RELEASE_JSON" | grep -o '"browser_download_url":"[^"]*'"$TARBALL"'[^"]*"' | cut -d'"' -f4)
-
-if [ -z "$VERSION" ] || [ -z "$DOWNLOAD_URL" ]; then
-  echo "Error: could not fetch latest release from Gitee." >&2
-  echo "Please visit https://gitee.com/${GITEE_REPO}/releases and download manually." >&2
+# 获取最新版本号
+VERSION=$(curl -fsSL "${GITLAB_PROJECT_URL}/-/releases" | grep -oP 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+if [ -z "$VERSION" ]; then
+  echo "Error: could not determine latest version" >&2
   exit 1
 fi
-echo "Found version: $VERSION"
+RELEASE_BASE_URL="${GITLAB_PROJECT_URL}/-/packages/generic/${APP_NAME}/${VERSION}"
 
 echo "Installing $APP_NAME..."
 
 # Download
 mkdir -p "$INSTALL_DIR"
-curl -fsSL "$DOWNLOAD_URL" -o "/tmp/$TARBALL"
+curl -fsSL "$RELEASE_BASE_URL/$TARBALL" -o "/tmp/$TARBALL"
 tar -xzf "/tmp/$TARBALL" -C "$INSTALL_DIR" --strip-components=1
 rm "/tmp/$TARBALL"
 

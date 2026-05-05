@@ -12,3 +12,11 @@ frontend/dist/
 # Data
 data/
 workspace/
+
+# PyInstaller
+dist/
+build/
+*.spec
+
+# Python version
+.python-version

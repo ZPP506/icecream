@@ -10,15 +10,15 @@ function detectOS(): 'mac' | 'windows' | 'linux' {
   return 'linux'
 }
 
-const GITLAB_RELEASES = 'https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/releases'
+const GITEE_RELEASES = 'https://gitee.com/sensetimelib/chat-bot-agent/releases'
 
 const DOWNLOAD_URLS: Record<'mac' | 'windows' | 'linux', { label: string; url: string }> = {
-  mac: { label: '前往 Releases 下载 Mac 安装包 (.pkg)', url: GITLAB_RELEASES },
-  windows: { label: '前往 Releases 下载 Windows 安装包 (.exe)', url: GITLAB_RELEASES },
+  mac: { label: '前往 Releases 下载 Mac 安装包 (.pkg)', url: GITEE_RELEASES },
+  windows: { label: '前往 Releases 下载 Windows 安装包 (.exe)', url: GITEE_RELEASES },
   linux: { label: '查看 Linux 安装命令', url: '#linux-install' },
 }
 
-const LINUX_CMD = `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh`
+const LINUX_CMD = `curl -fsSL https://gitee.com/sensetimelib/chat-bot-agent/raw/main/packaging/linux/install.sh | sh`
 
 export function InstallPage() {
   const os = detectOS()

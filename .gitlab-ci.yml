@@ -13,7 +13,7 @@ build-linux:
     - if: $CI_COMMIT_TAG
   before_script:
     - sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.aliyun.com/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || sed -i 's|http://archive.ubuntu.com|http://mirrors.aliyun.com|g; s|http://security.ubuntu.com|http://mirrors.aliyun.com|g' /etc/apt/sources.list
-    - apt-get update -qq && apt-get install -y -qq curl nodejs npm python3.12 python3.12-venv binutils
+    - apt-get update -qq && apt-get install -y -qq curl nodejs npm python3.12 python3.12-venv libpython3.12 binutils
     - curl -LsSf https://astral.sh/uv/install.sh | sh
     - export PATH="$HOME/.local/bin:$PATH"
   script:

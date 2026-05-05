@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ARCH=$(uname -m)   # arm64 or x86_64
 DIST_DIR="$(dirname "$0")/../../dist"
-PKG_OUT="$DIST_DIR/chatbot-agent-mac-x64.tar.gz"
+PKG_OUT="$DIST_DIR/chatbot-agent-mac-${ARCH}.tar.gz"
 
 tar -czf "$PKG_OUT" -C "$DIST_DIR" chatbot-agent
 
-echo "Built: $PKG_OUT"
+echo "Built: $PKG_OUT  (arch: $ARCH)"

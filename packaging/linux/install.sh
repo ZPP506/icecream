@@ -4,8 +4,16 @@ set -euo pipefail
 APP_NAME="chatbot-agent"
 INSTALL_DIR="$HOME/.local/share/$APP_NAME"
 BIN_DIR="$HOME/.local/bin"
-RELEASE_BASE_URL="https://yourapp.com/downloads"
+GITLAB_PROJECT_URL="https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent"
 TARBALL="$APP_NAME-linux-x64.tar.gz"
+
+# 获取最新版本号
+VERSION=$(curl -fsSL "${GITLAB_PROJECT_URL}/-/releases" | grep -oP 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+if [ -z "$VERSION" ]; then
+  echo "Error: could not determine latest version" >&2
+  exit 1
+fi
+RELEASE_BASE_URL="${GITLAB_PROJECT_URL}/-/packages/generic/${APP_NAME}/${VERSION}"
 
 echo "Installing $APP_NAME..."
 

@@ -10,13 +10,15 @@ function detectOS(): 'mac' | 'windows' | 'linux' {
   return 'linux'
 }
 
+const GITLAB_RELEASES = 'https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/releases'
+
 const DOWNLOAD_URLS: Record<'mac' | 'windows' | 'linux', { label: string; url: string }> = {
-  mac: { label: '下载 Mac 安装包 (.pkg)', url: '/downloads/chatbot-agent-mac.pkg' },
-  windows: { label: '下载 Windows 安装包 (.exe)', url: '/downloads/chatbot-agent-windows.exe' },
+  mac: { label: '前往 Releases 下载 Mac 安装包 (.pkg)', url: GITLAB_RELEASES },
+  windows: { label: '前往 Releases 下载 Windows 安装包 (.exe)', url: GITLAB_RELEASES },
   linux: { label: '查看 Linux 安装命令', url: '#linux-install' },
 }
 
-const LINUX_CMD = `curl -fsSL https://yourapp.com/install.sh | sh`
+const LINUX_CMD = `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh`
 
 export function InstallPage() {
   const os = detectOS()
@@ -58,8 +60,8 @@ export function InstallPage() {
             </div>
           ) : (
             <Button asChild size="lg" className="w-full">
-              <a href={download.url} download>
-                {download.label}
+              <a href={download.url} target="_blank" rel="noopener noreferrer">
+                {download.label} <ExternalLink size={14} className="ml-1" />
               </a>
             </Button>
           )}

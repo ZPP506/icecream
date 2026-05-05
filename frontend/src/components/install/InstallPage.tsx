@@ -12,23 +12,19 @@ function detectOS(): 'mac' | 'windows' | 'linux' {
 
 const GITLAB_RELEASES = 'https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/releases'
 
-const DOWNLOAD_URLS: Record<'mac' | 'windows' | 'linux', { label: string; url: string }> = {
-  mac: { label: '前往 Releases 下载 Mac 安装包 (.pkg)', url: GITLAB_RELEASES },
-  windows: { label: '前往 Releases 下载 Windows 安装包 (.exe)', url: GITLAB_RELEASES },
-  linux: { label: '查看 Linux 安装命令', url: '#linux-install' },
+const INSTALL_CMDS: Record<'mac' | 'linux', string> = {
+  mac: `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/mac/install.sh | sh`,
+  linux: `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh`,
 }
-
-const LINUX_CMD = `curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh`
 
 export function InstallPage() {
   const os = detectOS()
-  const download = DOWNLOAD_URLS[os]
   const localStatus = useLocalBackend()
   const detected = localStatus === 'detected'
 
   const steps = [
-    { label: '下载并运行安装包', done: detected },
-    { label: '安装完成后，程序会自动启动并打开配置页面', done: detected },
+    { label: '在终端运行安装命令', done: detected },
+    { label: '运行 chatbot-agent 启动服务', done: detected },
     { label: '填写 API Key 并保存', done: detected },
     { label: '连接成功', done: detected },
   ]
@@ -53,20 +49,18 @@ export function InstallPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {os === 'linux' ? (
-            <div className="space-y-2" id="linux-install">
-              <p className="text-sm font-medium">在终端中运行以下命令：</p>
-              <code className="block rounded-md bg-muted px-4 py-3 text-sm">{LINUX_CMD}</code>
+          {os === 'windows' ? (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Windows 暂不支持自动安装，请联系管理员。</p>
             </div>
           ) : (
-            <Button asChild size="lg" className="w-full">
-              <a href={download.url} target="_blank" rel="noopener noreferrer">
-                {download.label} <ExternalLink size={14} className="ml-1" />
-              </a>
-            </Button>
+            <div className="space-y-2" id="install-cmd">
+              <p className="text-sm font-medium">在终端中运行以下命令：</p>
+              <code className="block rounded-md bg-muted px-4 py-3 text-sm break-all">{INSTALL_CMDS[os]}</code>
+            </div>
           )}
           <p className="text-xs text-muted-foreground text-center">
-            等待安装完成后，此页面将自动检测并连接本地后端…
+            安装完成后运行 <code className="bg-muted px-1 rounded">chatbot-agent</code>，再刷新此页面…
           </p>
         </div>
       )}

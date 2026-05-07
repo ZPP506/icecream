@@ -1,7 +1,17 @@
 # src/config.py
+import sys
 from pathlib import Path
 from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _meipass() -> Path | None:
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS)
+    return None
+
+
+_BUNDLE = _meipass()
 
 
 class Settings(BaseSettings):
@@ -11,7 +21,7 @@ class Settings(BaseSettings):
     deepseek_api_key: str = ""
     tavily_api_key: str = ""
     database_url: str = "data/agent.db"
-    skills_dir: str = "skills"
+    skills_dir: str = str(_BUNDLE / "skills") if _BUNDLE else "skills"
     workspace_dir: str = "workspace"
     agent_timeout_seconds: int = 600
     log_level: str = "INFO"

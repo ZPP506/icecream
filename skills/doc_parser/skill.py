@@ -18,6 +18,9 @@ _CONVERTER = MarkItDown()
 
 
 def _resolve(path: str) -> Path | None:
+    p = Path(path)
+    if p.is_absolute():
+        return p
     workspace = settings.workspace_path.resolve()
     target = (workspace / path).resolve()
     try:
@@ -29,7 +32,7 @@ def _resolve(path: str) -> Path | None:
 
 @tool
 def parse_document(path: str) -> str:
-    """Parse a document in the workspace and return its content as Markdown text. Path is relative to the workspace root."""
+    """Parse a document and return its content as Markdown text. Accepts absolute paths (e.g. /Users/you/Downloads/report.pdf) or paths relative to the workspace root."""
     p = _resolve(path)
     if p is None:
         return "Error: path not allowed (must be inside workspace)"

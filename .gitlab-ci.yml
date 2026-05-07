@@ -24,6 +24,7 @@ build-linux:
         --onedir
         --add-data "frontend/dist:frontend/dist"
         --add-data "skills:skills"
+        --add-data "src/store/schema.sql:src/store"
         --hidden-import uvicorn.lifespan.on
         --hidden-import uvicorn.protocols.http.auto
         main.py
@@ -56,6 +57,7 @@ build-linux:
         --onedir
         --add-data "frontend/dist:frontend/dist"
         --add-data "skills:skills"
+        --add-data "src/store/schema.sql:src/store"
         --hidden-import uvicorn.lifespan.on
         --hidden-import uvicorn.protocols.http.auto
         main.py

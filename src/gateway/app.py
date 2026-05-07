@@ -1,3 +1,4 @@
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -82,7 +83,8 @@ def create_app(
     async def ws_endpoint(websocket: WebSocket, session_id: str):
         await websocket_handler(websocket, session_id)
 
-    frontend = Path("frontend/dist")
+    _bundle = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(".")
+    frontend = _bundle / "frontend/dist"
     if frontend.exists():
         app.mount("/ui/assets", StaticFiles(directory=str(frontend / "assets")), name="frontend-assets")
 

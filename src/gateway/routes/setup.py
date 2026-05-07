@@ -22,8 +22,6 @@ def _require_local():
 @router.post("/save-keys")
 async def save_keys(payload: KeysPayload):
     _require_local()
-    if not payload.anthropic_api_key.strip():
-        raise HTTPException(status_code=422, detail="anthropic_api_key is required")
     lines = [
         f"ANTHROPIC_API_KEY={payload.anthropic_api_key}",
         f"DEEPSEEK_API_KEY={payload.deepseek_api_key}",
@@ -40,7 +38,7 @@ async def setup_status():
         return {"configured": False}
     content = ENV_FILE_PATH.read_text()
     configured = any(
-        line.startswith("ANTHROPIC_API_KEY=") and line.split("=", 1)[1].strip()
+        line.startswith("DEEPSEEK_API_KEY=") and line.split("=", 1)[1].strip()
         for line in content.splitlines()
     )
     return {"configured": configured}

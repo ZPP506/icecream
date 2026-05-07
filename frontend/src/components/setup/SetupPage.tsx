@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 
 export function SetupPage() {
   const navigate = useNavigate()
-  const [anthropic, setAnthropic] = useState('')
   const [deepseek, setDeepseek] = useState('')
   const [tavily, setTavily] = useState('')
   const [saving, setSaving] = useState(false)
@@ -19,7 +18,7 @@ export function SetupPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          anthropic_api_key: anthropic,
+          anthropic_api_key: '',
           deepseek_api_key: deepseek,
           tavily_api_key: tavily,
         }),
@@ -45,23 +44,13 @@ export function SetupPage() {
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-sm font-medium">Anthropic API Key</label>
-            <input
-              type="password"
-              value={anthropic}
-              onChange={e => setAnthropic(e.target.value)}
-              placeholder="sk-ant-..."
-              required
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="text-sm font-medium">DeepSeek API Key（可选）</label>
+            <label className="text-sm font-medium">DeepSeek API Key</label>
             <input
               type="password"
               value={deepseek}
               onChange={e => setDeepseek(e.target.value)}
               placeholder="sk-..."
+              required
               className="w-full rounded-md border bg-background px-3 py-2 text-sm"
             />
           </div>
@@ -76,7 +65,7 @@ export function SetupPage() {
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full" disabled={saving || !anthropic}>
+          <Button type="submit" className="w-full" disabled={saving || !deepseek}>
             {saving ? '保存中...' : '保存并开始'}
           </Button>
         </form>

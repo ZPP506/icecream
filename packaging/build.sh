@@ -13,11 +13,12 @@ npm run build
 cd "$ROOT"
 
 echo "=== Building Python bundle ==="
-uv run pyinstaller \
+uv run pyinstaller -y \
   --name chatbot-agent \
   --onedir \
   --add-data "frontend/dist:frontend/dist" \
   --add-data "skills:skills" \
+  --add-data "src/store/schema.sql:src/store" \
   --hidden-import uvicorn.lifespan.on \
   --hidden-import uvicorn.protocols.http.auto \
   main.py

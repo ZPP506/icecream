@@ -39,8 +39,8 @@ interface Props {
 export function AssistantMessage({ content, streaming = false }: Props) {
   return (
     <div className="flex justify-start">
-      <div className="max-w-[80%] rounded-2xl border bg-card px-4 py-3 text-sm">
-        <div className="prose prose-sm dark:prose-invert max-w-none">
+      <div className="max-w-[80%] rounded-2xl bg-white px-4 py-3 text-sm shadow-sm text-slate-800">
+        <div className="prose prose-sm max-w-none prose-slate">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}

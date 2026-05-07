@@ -11,6 +11,9 @@ SKILL_META = SkillMeta(
 
 
 def _resolve(path: str) -> Path | None:
+    p = Path(path)
+    if p.is_absolute():
+        return p
     workspace = settings.workspace_path.resolve()
     target = (workspace / path).resolve()
     try:
@@ -22,7 +25,7 @@ def _resolve(path: str) -> Path | None:
 
 @tool
 def read_file(path: str) -> str:
-    """Read a file from the workspace. Path is relative to the workspace root."""
+    """Read a file. Accepts absolute paths (e.g. /Users/you/Documents/file.txt) or paths relative to the workspace root."""
     p = _resolve(path)
     if p is None:
         return "Error: path not allowed (must be inside workspace)"

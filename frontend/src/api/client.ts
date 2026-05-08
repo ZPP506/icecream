@@ -48,3 +48,32 @@ export async function postSkillReload(name: string): Promise<void> {
   const res = await fetch(`/skills/${name}/reload`, { method: 'POST' })
   if (!res.ok) throw new Error(await res.text())
 }
+
+export async function getConnectorStatus(): Promise<{ connector_id: string; connected: boolean }> {
+  const res = await fetch('/connector/status')
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export async function getHealth(): Promise<{ status: string; mode: string }> {
+  const res = await fetch('/health')
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export type ConnectorInstallInfo = {
+  backend_mode: string
+  connector_id: string
+  connector_ws_url: string
+  connector_token: string
+  downloads: Record<string, string> | null
+  install_scripts: { mac: string; linux: string }
+  shell_quick_start: string
+  curl_install: { mac: string; linux: string }
+}
+
+export async function getConnectorInstallInfo(): Promise<ConnectorInstallInfo> {
+  const res = await fetch('/connector/install-info')
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}

@@ -4,6 +4,7 @@ import { useChatStore } from '../stores/chatStore'
 import { useSessionStore } from '../stores/sessionStore'
 import type { Message } from '../types'
 import { streamSSE } from './useSSE'
+import { generateId } from '@/lib/utils'
 
 export function useChat(sessionId: string) {
   const [sending, setSending] = useState(false)
@@ -23,7 +24,7 @@ export function useChat(sessionId: string) {
       }
 
       const userMsg: Message = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         role: 'user',
         content: text,
         createdAt: Date.now(),
@@ -69,7 +70,7 @@ export function useChat(sessionId: string) {
           errorRun(runId, sessionId, err instanceof Error ? err.message : 'Connection error')
         } else {
           appendMessage(sessionId, {
-            id: crypto.randomUUID(),
+            id: generateId(),
             role: 'error',
             content: err instanceof Error ? err.message : 'Failed to send message',
             createdAt: Date.now(),

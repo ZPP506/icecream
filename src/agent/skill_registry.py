@@ -32,12 +32,28 @@ class SkillRegistry:
         self._entries: dict[str, _SkillEntry] = {}
 
     def load_all(self) -> None:
+        local_proxy_dir: Path | None = None
         for skill_dir in sorted(self._skills_dir.iterdir()):
             if skill_dir.is_dir() and (skill_dir / "skill.py").exists():
+                if skill_dir.name == "local_proxy":
+                    local_proxy_dir = skill_dir
+                    if settings.backend_mode != "cloud":
+                        continue
                 if settings.backend_mode == "cloud" and skill_dir.name in LOCAL_ONLY_SKILLS:
                     logger.info("Skipping local-only skill %s in cloud mode", skill_dir.name)
                     continue
                 self._load_skill(skill_dir)
+        if settings.backend_mode == "cloud" and local_proxy_dir is not None:
+            entry = self._entries.pop("local_proxy", None)
+            if entry is not None:
+                # Expose proxied local tools individually in cloud mode.
+                for tool in entry.tools:
+                    tool_meta = SkillMeta(
+                        name=tool.name,
+                        description=f"Proxied local tool: {tool.name}",
+                        version=entry.meta.version,
+                    )
+                    self._entries[tool.name] = _SkillEntry(meta=tool_meta, tools=[tool], enabled=True)
 
     def _load_skill(self, skill_dir: Path) -> None:
         name = skill_dir.name

@@ -1,6 +1,6 @@
 # ChatBot-Agent
 
-本地运行的 AI Agent，基于 LangGraph 构建，支持多模型（Claude / DeepSeek）、插件化技能扩展，数据全部保存在本地。
+云端优先的 AI Agent，基于 LangGraph 构建，支持多模型（Claude / DeepSeek）、插件化技能扩展，并可通过本地 Connector 安全启用本机能力。
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 安装
 
-### Mac
+### Mac（安装 Local Connector）
 
 ```bash
 curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/mac/install.sh | sh
@@ -37,39 +37,71 @@ curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/
 
 自动识别 Apple Silicon（arm64）和 Intel（x86_64）架构。
 
-安装完成后 `chatbot-agent` 命令写入 `~/.local/bin/`，若提示找不到命令，将该目录加入 PATH：
+安装完成后 `chatbot-connector` 命令写入 `~/.local/bin/`，若提示找不到命令，将该目录加入 PATH：
 
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-### Linux
+安装脚本会注册 **LaunchAgent 后台服务**（无需长期开着终端）。日志目录：`~/.local/share/chatbot-connector/logs/`。
+
+**停止 / 卸载 Connector 服务（Mac）**：
+
+```bash
+launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"
+rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist
+```
+
+### Linux（安装 Local Connector）
 
 ```bash
 curl -fsSL https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent/-/raw/main/packaging/linux/install.sh | sh
 ```
 
+若系统有 `systemd`，安装脚本会启用用户服务 **`chatbot-connector.service`**（登录后后台运行，无需终端常驻）。
+
+**查看 / 停止（Linux）**：
+
+```bash
+systemctl --user status chatbot-connector.service
+systemctl --user stop chatbot-connector.service
+systemctl --user disable chatbot-connector.service
+```
+
+无 `systemd` 时，安装结束后需手动执行 `chatbot-connector`。
+
+### Windows（安装 Local Connector）
+
+使用 Inno Setup 编译 [`packaging/windows/installer.iss`](packaging/windows/installer.iss) 生成安装包。安装时可勾选 **登录 Windows 时自动启动**；安装目录会生成 `.env`（若不存在）与 `run-connector.cmd`。卸载安装程序时会尝试移除「启动」注册表项。
+
 ---
 
 ## 启动
 
+**完整云端/本地主应用**（含 Web UI 与 Agent）：
+
 ```bash
 chatbot-agent
+# 或开发：uv run python main.py
 ```
 
-看到以下输出表示启动成功：
+看到类似 `Uvicorn running on http://0.0.0.0:8000` 表示主服务已启动。
 
-```
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+**Local Connector**（仅本机能力代理）：Mac / Linux 安装后一般由 **LaunchAgent / systemd** 自动拉起；也可手动前台调试：
+
+```bash
+chatbot-connector
 ```
 
-**后台运行**（关闭终端后继续运行）：
+Connector 本地健康检查默认为 `http://127.0.0.1:8787/health`（与主应用 8000 端口不同）。
+
+**主应用后台运行**（关闭终端后继续运行）：
 
 ```bash
 nohup chatbot-agent > ~/.local/share/chatbot-agent/run.log 2>&1 &
 ```
 
-**停止后台进程**：
+**停止主应用后台进程**：
 
 ```bash
 pkill -f chatbot-agent
@@ -79,25 +111,19 @@ pkill -f chatbot-agent
 
 ## 首次使用
 
-启动后在浏览器打开设置页：
+云端部署后，访问：
 
 ```
-http://localhost:8000/ui/setup
+https://<your-domain>/ui
 ```
 
-填写 API Key：
-
-| Key | 说明 |
-|-----|------|
-| Anthropic API Key | 必填，格式 `sk-ant-...` |
-| DeepSeek API Key | 可选，与 Anthropic 二选一 |
-| Tavily API Key | 可选，启用联网搜索技能 |
-
-保存后自动进入主界面。之后每次使用直接访问：
+如果要启用本地能力，访问：
 
 ```
-http://localhost:8000/ui
+https://<your-domain>/ui/install
 ```
+
+安装并完成 **Local Connector 后台服务**（或 Windows 安装选项）后，云端会自动识别连接状态并启用本机技能。
 
 ---
 
@@ -210,6 +236,9 @@ TOOLS = [my_tool]
 | `WORKSPACE_DIR` | `workspace` | Agent 文件读写根目录 |
 | `AGENT_TIMEOUT_SECONDS` | `600` | 单次 Agent 运行超时（秒） |
 | `LOG_LEVEL` | `INFO` | 日志级别 |
+| `CONNECTOR_TOKEN` | `dev-connector-token` | 云端与 Connector 鉴权 token |
+| `CONNECTOR_ID` | `default` | Connector 标识 |
+| `CONNECTOR_WS_URL` | `ws://127.0.0.1:8000/ws/connector` | Connector 反向通道地址 |
 
 ---
 
@@ -223,4 +252,5 @@ bash packaging/build.sh
 产物输出到 `dist/` 目录：
 - Mac：`dist/chatbot-agent-mac-arm64.tar.gz` / `dist/chatbot-agent-mac-x86_64.tar.gz`
 - Linux：`dist/chatbot-agent-linux-x64.tar.gz`
+- Connector（Mac/Linux）：`dist/chatbot-connector-*.tar.gz`
 - Windows：使用 Inno Setup 编译 `packaging/windows/installer.iss`

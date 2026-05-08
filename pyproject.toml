@@ -17,6 +17,7 @@ dependencies = [
     "watchdog>=6.0.0",
     "markitdown[all]>=0.1.0",
     "sse-starlette>=2.1.0",
+    "websockets>=16.0",
 ]
 
 [dependency-groups]

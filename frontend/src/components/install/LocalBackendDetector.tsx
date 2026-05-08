@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { getConnectorStatus } from '@/api/client'
 
 type Status = 'checking' | 'detected' | 'not-found'
 
-export function useLocalBackend(): Status {
+export function useLocalConnector(): Status {
   const [status, setStatus] = useState<Status>('checking')
 
   useEffect(() => {
@@ -10,10 +11,10 @@ export function useLocalBackend(): Status {
 
     async function check() {
       try {
-        const res = await fetch('http://localhost:8000/health', {
-          signal: AbortSignal.timeout(2000),
-        })
-        if (res.ok && !cancelled) setStatus('detected')
+        const data = await getConnectorStatus()
+        if (!cancelled) {
+          setStatus(data.connected ? 'detected' : 'not-found')
+        }
       } catch {
         if (!cancelled) setStatus('not-found')
       }

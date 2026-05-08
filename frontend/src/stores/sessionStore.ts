@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Session } from '../types'
+import { generateId } from '@/lib/utils'
 
 interface SessionStore {
   sessions: Session[]
@@ -18,7 +19,7 @@ export const useSessionStore = create<SessionStore>()(
       currentSessionId: null,
 
       createSession: () => {
-        const id = crypto.randomUUID()
+        const id = generateId()
         const session: Session = { id, title: 'New Chat', createdAt: Date.now() }
         set((s) => ({ sessions: [session, ...s.sessions], currentSessionId: id }))
         return id

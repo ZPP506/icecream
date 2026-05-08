@@ -31,7 +31,7 @@ export function Sidebar() {
             )
           }
         >
-          <Download size={15} /> 本地安装
+          <Download size={15} /> 本机连接
         </NavLink>
       </div>
 

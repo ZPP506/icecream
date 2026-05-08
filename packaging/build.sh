@@ -12,7 +12,7 @@ cd "$ROOT/frontend"
 npm run build
 cd "$ROOT"
 
-echo "=== Building Python bundle ==="
+echo "=== Building Cloud app bundle ==="
 uv run pyinstaller -y \
   --name chatbot-agent \
   --onedir \
@@ -23,6 +23,15 @@ uv run pyinstaller -y \
   --hidden-import uvicorn.protocols.http.auto \
   main.py
 
+echo "=== Building Local Connector bundle ==="
+uv run pyinstaller -y \
+  --name chatbot-connector \
+  --onedir \
+  --add-data "skills:skills" \
+  --hidden-import uvicorn.lifespan.on \
+  --hidden-import uvicorn.protocols.http.auto \
+  connector_main.py
+
 echo "=== Packaging for $PLATFORM ==="
 case "$PLATFORM" in
   darwin|mac)
@@ -30,7 +39,9 @@ case "$PLATFORM" in
     ;;
   linux)
     tar -czf "$DIST/chatbot-agent-linux-x64.tar.gz" -C "$DIST" chatbot-agent
+    tar -czf "$DIST/chatbot-connector-linux-x64.tar.gz" -C "$DIST" chatbot-connector
     echo "Built: $DIST/chatbot-agent-linux-x64.tar.gz"
+    echo "Built: $DIST/chatbot-connector-linux-x64.tar.gz"
     ;;
   windows|mingw*|msys*)
     echo "Run Inno Setup compiler on packaging/windows/installer.iss"

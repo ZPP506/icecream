@@ -1,35 +1,67 @@
+# tests/test_gateway/test_connector.py
 import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient, ASGITransport
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
-from src.gateway.app import create_app
-from src.gateway.connector_router import ConnectorRouter, set_connector_router
+from src.gateway.browser_relay import BrowserRelay, set_browser_relay
+from src.gateway.routes.connector import router as connector_router
+
+pytestmark = pytest.mark.anyio
 
 
 @pytest.fixture
 def app():
-    store = AsyncMock()
-    runner = AsyncMock()
-    registry = MagicMock()
-    registry.list_skills = MagicMock(return_value=[])
-    channel_router = MagicMock()
-    set_connector_router(ConnectorRouter())
-    return create_app(store=store, runner=runner, registry=registry, channel_router=channel_router)
+    relay = BrowserRelay()
+    set_browser_relay(relay)
+    a = FastAPI()
+    a.include_router(connector_router)
+    return a, relay
 
 
-async def test_connector_status_default_disconnected(app):
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+async def test_status_no_session(app):
+    a, _ = app
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
         resp = await client.get("/connector/status")
     assert resp.status_code == 200
     assert resp.json()["connected"] is False
 
 
-async def test_connector_install_info(app):
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+async def test_status_session_not_relayed(app):
+    a, _ = app
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
+        resp = await client.get("/connector/status", params={"session_id": "sess-1"})
+    assert resp.status_code == 200
+    assert resp.json()["connected"] is False
+
+
+async def test_status_session_connected(app):
+    a, relay = app
+    await relay.register("sess-2", AsyncMock())
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
+        resp = await client.get("/connector/status", params={"session_id": "sess-2"})
+    assert resp.status_code == 200
+    assert resp.json()["connected"] is True
+
+
+async def test_install_info_no_version(app):
+    a, _ = app
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
         resp = await client.get("/connector/install-info")
     assert resp.status_code == 200
     data = resp.json()
-    assert "connector_ws_url" in data
-    assert data["connector_ws_url"].endswith("/ws/connector")
     assert "install_scripts" in data
-    assert "curl_install" in data
+    assert data["downloads"] is None
+
+
+async def test_install_info_with_version(app, monkeypatch):
+    import src.config as cfg
+    monkeypatch.setattr(cfg.settings, "connector_package_version", "1.2.3")
+    a, _ = app
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
+        resp = await client.get("/connector/install-info")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["downloads"] is not None
+    assert "mac_arm64" in data["downloads"]
+    assert "1.2.3" in data["downloads"]["mac_arm64"]

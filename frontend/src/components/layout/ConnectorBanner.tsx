@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getConnectorStatus, getHealth } from '@/api/client'
+import { getHealth, probeLocalConnector } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import { useSessionStore } from '@/stores/sessionStore'
 
 export function ConnectorBanner() {
   const [show, setShow] = useState(false)
-  const sessionId = useSessionStore((s) => s.currentSessionId)
 
   useEffect(() => {
     let cancelled = false
+
     async function tick() {
       try {
-        const [h, c] = await Promise.all([getHealth(), getConnectorStatus(sessionId ?? undefined)])
-        if (cancelled) return
-        setShow(h.mode === 'cloud' && !c.connected)
+        const [health, localOk] = await Promise.all([getHealth(), probeLocalConnector()])
+        if (!cancelled) setShow(health.mode === 'cloud' && !localOk)
       } catch {
         if (!cancelled) setShow(false)
       }
     }
+
     tick()
     const id = setInterval(tick, 4000)
     return () => {
       cancelled = true
       clearInterval(id)
     }
-  }, [sessionId])
+  }, [])
 
   if (!show) return null
 

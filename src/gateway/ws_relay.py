@@ -20,7 +20,10 @@ async def relay_ws(websocket: WebSocket, session_id: str) -> None:
     try:
         while True:
             raw = await websocket.receive_text()
-            payload = json.loads(raw)
+            try:
+                payload = json.loads(raw)
+            except (json.JSONDecodeError, AttributeError):
+                continue
             if payload.get("type") == "tool_result":
                 relay.handle_tool_result(payload)
     except WebSocketDisconnect:

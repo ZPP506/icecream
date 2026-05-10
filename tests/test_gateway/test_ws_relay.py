@@ -6,8 +6,6 @@ from fastapi.testclient import TestClient
 from src.gateway.browser_relay import BrowserRelay, set_browser_relay
 from src.gateway.ws_relay import router
 
-pytestmark = pytest.mark.anyio
-
 
 @pytest.fixture
 def relay_app():
@@ -33,3 +31,14 @@ def test_relay_ws_registers_and_routes_tool_result(relay_app):
             }))
     # After disconnect, session is unregistered
     assert not relay.is_connected("sess-x")
+
+
+def test_relay_ws_rejects_when_no_relay():
+    from src.gateway.browser_relay import set_browser_relay
+    set_browser_relay(None)
+    app = FastAPI()
+    app.include_router(router)
+    with TestClient(app) as client:
+        with pytest.raises(Exception):
+            with client.websocket_connect("/ws/relay/sess-y") as ws:
+                ws.receive_text()  # should not get here

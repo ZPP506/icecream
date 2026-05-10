@@ -1,8 +1,9 @@
+# src/gateway/app.py
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket
+from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -10,15 +11,14 @@ from src.agent.runner import AgentRunner
 from src.agent.skill_registry import SkillRegistry
 from src.channels.router import ChannelRouter
 from src.config import settings
-from src.gateway.connector_router import ConnectorRouter, set_connector_router
+from src.gateway.browser_relay import BrowserRelay, set_browser_relay
 from src.gateway.routes.agent import router as agent_router
 from src.gateway.routes.connector import router as connector_status_router
 from src.gateway.routes.health import router as health_router
 from src.gateway.routes.sessions import router as sessions_router
 from src.gateway.routes.setup import router as setup_router
 from src.gateway.routes.skills import router as skills_router
-from src.gateway.ws_connector import router as connector_ws_router
-from src.gateway.ws import websocket_handler
+from src.gateway.ws_relay import router as relay_ws_router
 from src.store.session_store import SessionStore
 
 
@@ -50,14 +50,15 @@ def create_app(
         run = _injected["runner"] or AgentRunner(s, reg, cr)
         if _injected["runner"] is None:
             await run.start()
-        connector_router = ConnectorRouter()
-        set_connector_router(connector_router)
+
+        relay = BrowserRelay()
+        set_browser_relay(relay)
 
         app.state.store = s
         app.state.runner = run
         app.state.registry = reg
         app.state.channel_router = cr
-        app.state.connector_router = connector_router
+        app.state.relay = relay
 
         yield
 
@@ -68,8 +69,7 @@ def create_app(
 
     app = FastAPI(title="ChatBot-Agent", lifespan=lifespan)
 
-    # Pre-populate app.state with injected dependencies so tests using
-    # ASGITransport (which does not trigger lifespan) work correctly.
+    # Pre-populate app.state for tests that use ASGITransport (no lifespan)
     if store is not None:
         app.state.store = store
     if runner is not None:
@@ -85,11 +85,7 @@ def create_app(
     app.include_router(setup_router)
     app.include_router(skills_router)
     app.include_router(connector_status_router)
-    app.include_router(connector_ws_router)
-
-    @app.websocket("/ws/{session_id}")
-    async def ws_endpoint(websocket: WebSocket, session_id: str):
-        await websocket_handler(websocket, session_id)
+    app.include_router(relay_ws_router)
 
     _bundle = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(".")
     frontend = _bundle / "frontend/dist"

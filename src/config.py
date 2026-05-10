@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlparse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +29,7 @@ class Settings(BaseSettings):
     backend_mode: Literal["local", "cloud"] = "local"
     connector_token: str = "dev-connector-token"
     connector_ws_url: str = "ws://127.0.0.1:8000/ws/connector"
+    connector_api_base_url: str = ""
     connector_id: str = "default"
     default_connector_id: str = "default"
     connector_heartbeat_seconds: int = 10
@@ -47,6 +49,16 @@ class Settings(BaseSettings):
     @property
     def db_path(self) -> Path:
         return Path(self.database_url)
+
+    @property
+    def connector_api_base(self) -> str:
+        explicit = self.connector_api_base_url.strip()
+        if explicit:
+            return explicit.rstrip("/")
+        parsed = urlparse(self.connector_ws_url)
+        scheme = "https" if parsed.scheme == "wss" else "http"
+        host = parsed.netloc or "127.0.0.1:8000"
+        return f"{scheme}://{host}"
 
 
 LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell", "reminders"})

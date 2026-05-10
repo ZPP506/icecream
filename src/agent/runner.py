@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 from langchain_core.messages import AIMessage, HumanMessage
 
 from src.agent.graph import build_graph
+from src.agent.run_context import reset_current_session_id, set_current_session_id
 from src.agent.skill_registry import SkillRegistry
 from src.agent.state import AgentEvent
 from src.channels.router import ChannelRouter
@@ -101,45 +102,49 @@ class AgentRunner:
             "error": None,
         }
 
-        async for chunk in graph.astream(state, stream_mode="updates"):
-            for node, node_state in chunk.items():
-                if node == "call_model":
-                    for msg in node_state.get("messages", []):
-                        if getattr(msg, "tool_calls", None):
-                            for tc in msg.tool_calls:
+        ctx_token = set_current_session_id(session_id)
+        try:
+            async for chunk in graph.astream(state, stream_mode="updates"):
+                for node, node_state in chunk.items():
+                    if node == "call_model":
+                        for msg in node_state.get("messages", []):
+                            if getattr(msg, "tool_calls", None):
+                                for tc in msg.tool_calls:
+                                    await self._router.emit(
+                                        run_id,
+                                        AgentEvent(
+                                            type="tool_call",
+                                            run_id=run_id,
+                                            name=tc["name"],
+                                            input=tc["args"],
+                                        ),
+                                    )
+                            elif getattr(msg, "content", None):
                                 await self._router.emit(
                                     run_id,
                                     AgentEvent(
-                                        type="tool_call",
+                                        type="assistant_delta",
                                         run_id=run_id,
-                                        name=tc["name"],
-                                        input=tc["args"],
+                                        content=msg.content,
                                     ),
                                 )
-                        elif getattr(msg, "content", None):
+                                await self._store.save_message(
+                                    session_id, run_id,
+                                    role="assistant", content=msg.content,
+                                )
+                    elif node == "execute_tools":
+                        for msg in node_state.get("messages", []):
                             await self._router.emit(
                                 run_id,
                                 AgentEvent(
-                                    type="assistant_delta",
+                                    type="tool_result",
                                     run_id=run_id,
-                                    content=msg.content,
+                                    name=getattr(msg, "name", None),
+                                    output=str(msg.content),
                                 ),
                             )
-                            await self._store.save_message(
-                                session_id, run_id,
-                                role="assistant", content=msg.content,
-                            )
-                elif node == "execute_tools":
-                    for msg in node_state.get("messages", []):
-                        await self._router.emit(
-                            run_id,
-                            AgentEvent(
-                                type="tool_result",
-                                run_id=run_id,
-                                name=getattr(msg, "name", None),
-                                output=str(msg.content),
-                            ),
-                        )
+        finally:
+            reset_current_session_id(ctx_token)
 
         duration_ms = int(time.time() * 1000) - start_ms
         await self._store.update_run(run_id, status="done")

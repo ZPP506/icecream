@@ -2,9 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
-import { getConnectorInstallInfo, type ConnectorInstallInfo } from '@/api/client'
+import {
+  createConnectorBindNonce,
+  getConnectorInstallInfo,
+  localConnectorBindSession,
+  type ConnectorInstallInfo,
+} from '@/api/client'
 import { useLocalConnector } from './LocalBackendDetector'
 import { InstallSteps } from './InstallSteps'
+import { useSessionStore } from '@/stores/sessionStore'
 
 function detectOS(): 'mac' | 'windows' | 'linux' {
   const ua = navigator.userAgent.toLowerCase()
@@ -29,6 +35,15 @@ export function InstallPage() {
   const localStatus = useLocalConnector()
   const detected = localStatus === 'detected'
   const [info, setInfo] = useState<ConnectorInstallInfo | null>(null)
+  const currentSessionId = useSessionStore((s) => s.currentSessionId)
+  const createSession = useSessionStore((s) => s.createSession)
+  const sessionId = currentSessionId ?? ''
+
+  useEffect(() => {
+    if (!currentSessionId) {
+      createSession()
+    }
+  }, [currentSessionId, createSession])
 
   useEffect(() => {
     getConnectorInstallInfo()
@@ -44,6 +59,29 @@ export function InstallPage() {
       () => toast.success(okMsg),
       () => toast.error('复制失败，请手动选择复制')
     )
+  }
+
+  async function bindCurrentSession() {
+    if (!info) {
+      toast.error('安装信息尚未就绪，请稍后重试')
+      return
+    }
+    if (!sessionId) {
+      toast.error('当前会话未就绪，请返回聊天页创建会话后重试')
+      return
+    }
+    try {
+      const nonce = await createConnectorBindNonce({ session_id: sessionId })
+      await localConnectorBindSession({
+        session_id: sessionId,
+        nonce: nonce.nonce,
+        connector_api_base: info.connector_api_base,
+      })
+      toast.success('已绑定当前会话到本机 Connector')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '绑定失败'
+      toast.error(`绑定失败：${msg}`)
+    }
   }
 
   const steps = [
@@ -155,6 +193,9 @@ export function InstallPage() {
                   已手动安装？一键复制启动命令
                 </Button>
               )}
+              <Button type="button" variant="secondary" className="w-full" onClick={bindCurrentSession}>
+                已启动本机 Connector？点击绑定当前会话
+              </Button>
             </div>
           </div>
 

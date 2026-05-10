@@ -1,6 +1,8 @@
 import pytest
 from src.store.session_store import SessionStore
 
+pytestmark = pytest.mark.anyio
+
 
 async def test_create_and_get_session(store: SessionStore):
     session = await store.create_session("sess-1")

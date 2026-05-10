@@ -1,25 +1,25 @@
+# skills/local_proxy/skill.py
 from langchain_core.tools import tool
 
+from src.agent.run_context import get_current_session_id
 from src.agent.skill_registry import SkillMeta
-from src.gateway.connector_router import get_connector_router
-from src.config import settings
+from src.gateway.browser_relay import get_browser_relay
 
 SKILL_META = SkillMeta(
     name="local_proxy",
-    description="Proxy local-only tools to Local Connector",
-    version="1.0.0",
+    description="Proxy local-only tools to Local Connector via browser relay",
+    version="2.0.0",
 )
 
 
 async def _invoke(tool_name: str, arguments: dict) -> str:
-    connector_router = get_connector_router()
-    if connector_router is None:
-        return "Error: local connector router not initialized"
-    resp = await connector_router.invoke_tool(
-        connector_id=settings.default_connector_id,
-        tool_name=tool_name,
-        arguments=arguments,
-    )
+    relay = get_browser_relay()
+    if relay is None:
+        return "Error: browser relay not initialized"
+    session_id = get_current_session_id()
+    if not session_id:
+        return "Error: missing session context for local relay"
+    resp = await relay.invoke_tool(session_id, tool_name, arguments)
     if resp.get("ok"):
         return str(resp.get("output", ""))
     return f"Error: {resp.get('error', 'local tool failed')}"

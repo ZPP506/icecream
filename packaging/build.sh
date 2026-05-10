@@ -32,6 +32,21 @@ uv run pyinstaller -y \
   --hidden-import uvicorn.protocols.http.auto \
   connector_main.py
 
+if [[ "$PLATFORM" == "darwin" || "$PLATFORM" == "mac" ]]; then
+  echo "=== Ad-hoc signing bundles (macOS Gatekeeper) ==="
+  for bundle in chatbot-agent chatbot-connector; do
+    bundle_dir="$DIST/$bundle"
+    if [ -d "$bundle_dir" ]; then
+      # Sign all dylibs and .so files first (inside-out order required)
+      find "$bundle_dir" \( -name "*.dylib" -o -name "*.so" \) \
+        -exec codesign --force --sign - {} \;
+      # Sign the main executable last
+      codesign --force --sign - "$bundle_dir/$bundle"
+      echo "Signed: $bundle"
+    fi
+  done
+fi
+
 echo "=== Packaging for $PLATFORM ==="
 case "$PLATFORM" in
   darwin|mac)

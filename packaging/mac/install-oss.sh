@@ -6,12 +6,14 @@ INSTALL_DIR="$HOME/.local/share/$APP_NAME"
 BIN_DIR="$HOME/.local/bin"
 
 # 默认使用你当前的 OSS 包地址；可通过环境变量覆盖
-CONNECTOR_TARBALL_URL="${CONNECTOR_TARBALL_URL:-https://icecreamxin.oss-cn-beijing.aliyuncs.com/chatbot-connector-mac-arm64.tar.gz}"
+ARCH=$(uname -m)  # arm64 or x86_64
+DEFAULT_URL="https://icecreamxin.oss-cn-beijing.aliyuncs.com/chatbot-connector-mac-${ARCH}.tar.gz"
+CONNECTOR_TARBALL_URL="${CONNECTOR_TARBALL_URL:-$DEFAULT_URL}"
 CONNECTOR_WS_URL="${CONNECTOR_WS_URL:-ws://127.0.0.1:8000/ws/connector}"
 CONNECTOR_ID="${CONNECTOR_ID:-default}"
 CONNECTOR_TOKEN="${CONNECTOR_TOKEN:-dev-connector-token}"
 
-TARBALL_TMP="/tmp/chatbot-connector-mac-arm64.tar.gz"
+TARBALL_TMP="/tmp/chatbot-connector-mac-${ARCH}.tar.gz"
 
 echo "Installing $APP_NAME from OSS..."
 echo "Download: $CONNECTOR_TARBALL_URL"

@@ -2,6 +2,24 @@ import { useEffect, useRef } from 'react'
 
 const CONNECTOR_PORT = 8787
 
+const DELETE_SHELL_PATTERNS = [/\brm\s/, /\brmdir\b/, /\bunlink\b/, /\bshred\b/, /\btrash\b/]
+
+function checkDelete(
+  tool: string,
+  args: Record<string, unknown>,
+): { isDelete: boolean; description: string } {
+  if (tool === 'delete_reminder') {
+    return { isDelete: true, description: `删除提醒（id: ${args.reminder_id}）` }
+  }
+  if (tool === 'run_shell') {
+    const cmd = String(args.command ?? '')
+    if (DELETE_SHELL_PATTERNS.some((p) => p.test(cmd))) {
+      return { isDelete: true, description: `执行命令: ${cmd}` }
+    }
+  }
+  return { isDelete: false, description: '' }
+}
+
 async function callLocalConnector(
   tool: string,
   args: Record<string, unknown>
@@ -43,6 +61,25 @@ export function useLocalRelay(sessionId: string | null): void {
         return
       }
       if (payload.type !== 'tool_invoke') return
+
+      const { isDelete, description } = checkDelete(payload.tool, payload.arguments ?? {})
+      if (isDelete) {
+        const confirmed = window.confirm(`确认执行删除操作？\n\n${description}`)
+        if (!confirmed) {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(
+              JSON.stringify({
+                type: 'tool_result',
+                request_id: payload.request_id,
+                ok: false,
+                output: '',
+                error: '用户取消了删除操作',
+              })
+            )
+          }
+          return
+        }
+      }
 
       const result = await callLocalConnector(payload.tool, payload.arguments ?? {})
       if (ws.readyState === WebSocket.OPEN) {

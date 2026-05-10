@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   server: {
+    host: true,
     proxy: {
       '/agent': 'http://localhost:8000',
       '/runs': 'http://localhost:8000',

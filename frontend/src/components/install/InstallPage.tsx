@@ -19,6 +19,8 @@ function macChip(): 'arm64' | 'x86_64' {
   return 'x86_64'
 }
 
+const OSS_INSTALL_CMD = 'curl -fsSL https://icecreamxin.oss-cn-beijing.aliyuncs.com/install-oss.sh | bash'
+
 function openUrl(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
 }
@@ -63,17 +65,72 @@ export function InstallPage() {
       </div>
 
       {detected ? (
-        <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4">
-          <p className="font-medium text-green-600 dark:text-green-400">✓ 已连接本地 Local Connector</p>
-          <Button asChild className="mt-3 w-full">
-            <a href="/" target="_self" rel="noreferrer">
-              返回聊天 <ExternalLink size={14} className="ml-1" />
-            </a>
-          </Button>
+        <div className="space-y-4">
+          <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4">
+            <p className="font-medium text-green-600 dark:text-green-400">✓ 已连接本地 Local Connector</p>
+            <Button asChild className="mt-3 w-full">
+              <a href="/" target="_self" rel="noreferrer">
+                返回聊天 <ExternalLink size={14} className="ml-1" />
+              </a>
+            </Button>
+          </div>
+
+          {os === 'mac' && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-muted-foreground">管理本地服务</p>
+              {[
+                {
+                  label: '暂停',
+                  desc: '停止服务，开机不再自动启动',
+                  cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"',
+                },
+                {
+                  label: '重新启动',
+                  desc: '重新注册并启动服务',
+                  cmd: 'launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.chatbotagent.connector.plist',
+                },
+                {
+                  label: '卸载',
+                  desc: '彻底删除服务及所有文件',
+                  cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" && rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist && rm -f ~/.local/bin/chatbot-connector && rm -rf ~/.local/share/chatbot-connector',
+                },
+              ].map(({ label, desc, cmd }) => (
+                <div key={label} className="rounded-lg border bg-card p-3 shadow-sm space-y-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-medium">{label}</span>
+                    <span className="text-xs text-muted-foreground">{desc}</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
+                    <span className="flex-1 select-all break-all">{cmd}</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 shrink-0 px-2 text-xs"
+                      onClick={() => copyText(cmd, `已复制「${label}」命令`)}
+                    >
+                      复制
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="rounded-lg border bg-card p-4 shadow-sm space-y-2">
-          <p className="mb-1 text-sm font-medium">推荐：一键下载安装包</p>
+          {os === 'mac' && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">推荐：终端一键安装（自动识别芯片）</p>
+              <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
+                <span className="flex-1 select-all break-all">{OSS_INSTALL_CMD}</span>
+                <Button size="sm" variant="ghost" className="h-6 shrink-0 px-2 text-xs"
+                  onClick={() => copyText(OSS_INSTALL_CMD, '已复制，粘贴到终端回车即可')}>
+                  复制
+                </Button>
+              </div>
+            </div>
+          )}
+          <p className="mb-1 text-sm font-medium">或手动下载安装包</p>
           {os === 'mac' && dl?.mac_arm64 && chip === 'arm64' && (
             <Button className="w-full" onClick={() => openUrl(dl.mac_arm64)}>
               下载 Connector（Apple 芯片）

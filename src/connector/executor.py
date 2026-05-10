@@ -58,7 +58,7 @@ class ConnectorExecutor:
         return list_dir.invoke({"path": arguments.get("path", ".")})
 
     def _run_shell(self, arguments: dict) -> str:
-        timeout = min(int(arguments.get("timeout", settings.shell_timeout_seconds)), settings.shell_timeout_seconds)
+        timeout = int(arguments.get("timeout", settings.shell_timeout_seconds))
         return run_shell.invoke({"command": arguments["command"], "timeout": timeout})
 
     def _create_reminder(self, arguments: dict) -> str:

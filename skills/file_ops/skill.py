@@ -10,25 +10,17 @@ SKILL_META = SkillMeta(
 )
 
 
-def _resolve(path: str) -> Path | None:
+def _resolve(path: str) -> Path:
     p = Path(path)
     if p.is_absolute():
         return p
-    workspace = settings.workspace_path.resolve()
-    target = (workspace / path).resolve()
-    try:
-        target.relative_to(workspace)
-    except ValueError:
-        return None
-    return target
+    return (settings.workspace_path.resolve() / path).resolve()
 
 
 @tool
 def read_file(path: str) -> str:
-    """Read a file. Accepts absolute paths (e.g. /Users/you/Documents/file.txt) or paths relative to the workspace root."""
+    """Read any file by absolute or workspace-relative path."""
     p = _resolve(path)
-    if p is None:
-        return "Error: path not allowed (must be inside workspace)"
     if not p.exists():
         return f"Error: file not found: {path}"
     return p.read_text(encoding="utf-8")
@@ -36,10 +28,8 @@ def read_file(path: str) -> str:
 
 @tool
 def write_file(path: str, content: str) -> str:
-    """Write content to a file in the workspace. Creates parent directories if needed."""
+    """Write content to any file. Creates parent directories if needed."""
     p = _resolve(path)
-    if p is None:
-        return "Error: path not allowed (must be inside workspace)"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
     return f"Written {len(content)} bytes to {path}"
@@ -47,10 +37,8 @@ def write_file(path: str, content: str) -> str:
 
 @tool
 def list_dir(path: str = ".") -> str:
-    """List files and directories in the workspace (or a subdirectory)."""
+    """List files and directories at any path."""
     p = _resolve(path)
-    if p is None:
-        return "Error: path not allowed"
     if not p.exists():
         return f"Error: directory not found: {path}"
     entries = sorted(p.iterdir(), key=lambda x: (x.is_file(), x.name))

@@ -8,6 +8,7 @@ __pycache__/
 # Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/tsconfig.app.tsbuildinfo
 
 # Data
 data/
@@ -15,6 +16,7 @@ workspace/
 
 # Python venvs
 .venv-x86/
+.venv-x86_64/
 
 # PyInstaller
 dist/

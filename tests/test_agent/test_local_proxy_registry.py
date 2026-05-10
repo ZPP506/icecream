@@ -1,3 +1,4 @@
+import sys
 from importlib import reload
 
 
@@ -33,3 +34,8 @@ TOOLS = [read_file]
     names = [s["name"] for s in skills]
     assert "read_file" in names
     assert "local_proxy" not in names
+
+    # Clean up sys.modules so subsequent tests import from the real skills dir,
+    # not the temp directory created by this test.
+    sys.modules.pop("skills.local_proxy.skill", None)
+    sys.modules.pop("skills.local_proxy", None)

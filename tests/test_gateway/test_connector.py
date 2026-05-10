@@ -55,8 +55,12 @@ async def test_install_info_no_version(app):
 
 
 async def test_install_info_with_version(app, monkeypatch):
-    import src.config as cfg
-    monkeypatch.setattr(cfg.settings, "connector_package_version", "1.2.3")
+    from unittest.mock import MagicMock
+    import src.gateway.routes.connector as conn_mod
+    mock_settings = MagicMock()
+    mock_settings.connector_public_base_url = "https://example.com"
+    mock_settings.connector_package_version = "1.2.3"
+    monkeypatch.setattr(conn_mod, "settings", mock_settings)
     a, _ = app
     async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
         resp = await client.get("/connector/install-info")

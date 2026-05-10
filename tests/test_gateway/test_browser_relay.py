@@ -1,6 +1,7 @@
 import asyncio
+import json
 import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 from src.gateway.browser_relay import BrowserRelay
 
 pytestmark = pytest.mark.anyio
@@ -22,7 +23,6 @@ async def test_invoke_tool_sends_and_receives():
     async def fake_result():
         await asyncio.sleep(0)
         call_args = ws.send_text.call_args[0][0]
-        import json
         payload = json.loads(call_args)
         relay.handle_tool_result({
             "type": "tool_result",
@@ -60,3 +60,9 @@ async def test_global_set_get():
     relay = BrowserRelay()
     set_browser_relay(relay)
     assert get_browser_relay() is relay
+    set_browser_relay(None)
+
+
+async def test_handle_unknown_request_id_is_silent():
+    relay = BrowserRelay()
+    relay.handle_tool_result({"request_id": "nonexistent", "ok": True})  # must not raise

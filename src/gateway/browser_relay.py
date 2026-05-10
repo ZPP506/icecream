@@ -42,17 +42,20 @@ class BrowserRelay:
         loop = asyncio.get_running_loop()
         fut: asyncio.Future = loop.create_future()
         self._pending[request_id] = fut
-
-        await ws.send_text(
-            json.dumps(
-                {
-                    "type": "tool_invoke",
-                    "request_id": request_id,
-                    "tool": tool_name,
-                    "arguments": arguments,
-                }
+        try:
+            await ws.send_text(
+                json.dumps(
+                    {
+                        "type": "tool_invoke",
+                        "request_id": request_id,
+                        "tool": tool_name,
+                        "arguments": arguments,
+                    }
+                )
             )
-        )
+        except Exception:
+            self._pending.pop(request_id, None)
+            return {"ok": False, "error": "WebSocket send failed"}
         try:
             return await asyncio.wait_for(fut, timeout=timeout_s)
         except asyncio.TimeoutError:
@@ -66,7 +69,7 @@ class BrowserRelay:
 _relay: BrowserRelay | None = None
 
 
-def set_browser_relay(relay: BrowserRelay) -> None:
+def set_browser_relay(relay: BrowserRelay | None) -> None:
     global _relay
     _relay = relay
 

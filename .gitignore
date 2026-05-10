@@ -20,6 +20,7 @@ workspace/
 dist/
 build/
 *.spec
+!packaging/connector.spec
 
 # Python version
 .python-version

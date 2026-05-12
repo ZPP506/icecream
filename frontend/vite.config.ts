@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/ui/',
+  base: '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -20,6 +20,8 @@ export default defineConfig({
       '/sessions': 'http://localhost:8000',
       '/setup': 'http://localhost:8000',
       '/health': 'http://localhost:8000',
+      '/ws': { target: 'http://localhost:8000', ws: true },
+      '/connector': 'http://localhost:8000',
     },
   },
 })

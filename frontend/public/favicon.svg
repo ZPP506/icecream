@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Cone -->
+  <polygon points="16,31 5,17 27,17" fill="#C87941"/>
+  <!-- Cone shading -->
+  <polygon points="16,31 5,17 16,17" fill="#A8612E" opacity="0.35"/>
+  <!-- Scoop -->
+  <circle cx="16" cy="11" r="8.5" fill="#F4A7B9"/>
+  <!-- Scoop highlight -->
+  <circle cx="12" cy="8" r="2.5" fill="white" opacity="0.45"/>
+</svg>

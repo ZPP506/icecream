@@ -111,7 +111,26 @@
       "Bash(echo \"exit code: $?\")",
       "Bash(pkill -f \"dist/chatbot-agent/chatbot-agent\")",
       "Bash(bash *)",
-      "Bash(printenv)"
+      "Bash(printenv)",
+      "Bash(lsof *)",
+      "Bash(kill 17475)",
+      "Bash(echo \"backend PID: $!\")",
+      "Bash(echo \"frontend PID: $!\")",
+      "Bash(ssh *)",
+      "Bash(sshpass *)",
+      "Bash(brew install *)",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__new_page",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_network_requests",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_console_messages",
+      "Bash(ossutil version *)",
+      "Bash(ossutil64 version *)",
+      "Read(//Users/zhangpengpeng/**)",
+      "Bash(/Users/zhangpengpeng/.local/bin/ossutil --version)",
+      "Bash(/Users/zhangpengpeng/Desktop/_AI项目/ChatBot-Agent/.venv-x86_64/bin/python -c \"import platform; print\\(platform.machine\\(\\)\\)\")",
+      "Bash(/Users/zhangpengpeng/.local/bin/ossutil ls *)",
+      "Bash(aliyun --version)",
+      "Bash(aliyun configure *)",
+      "Bash(aliyun alidns *)"
     ]
   }
 }

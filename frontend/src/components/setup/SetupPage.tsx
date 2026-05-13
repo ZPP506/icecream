@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -32,6 +32,7 @@ export function SetupPage() {
     resolver: zodResolver(schema),
     defaultValues: { deepseek: '', tavily: '' },
   })
+  const deepseekValue = useWatch({ control: form.control, name: 'deepseek' })
 
   async function onSubmit(values: FormValues) {
     try {
@@ -100,7 +101,7 @@ export function SetupPage() {
             <Button
               type="submit"
               className="w-full"
-              disabled={form.formState.isSubmitting || !form.watch('deepseek')}
+              disabled={form.formState.isSubmitting || !deepseekValue}
             >
               {form.formState.isSubmitting ? '保存中...' : '保存并开始'}
             </Button>

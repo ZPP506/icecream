@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getConnectorInstallInfo, type ConnectorInstallInfo } from '@/api/client'
 import { useLocalConnector } from './LocalBackendDetector'
 import { InstallSteps } from './InstallSteps'
-import { ExternalLink } from 'lucide-react'
 
 function detectOS(): 'mac' | 'windows' | 'linux' {
   const ua = navigator.userAgent.toLowerCase()
@@ -19,10 +21,33 @@ function macChip(): 'arm64' | 'x86_64' {
   return 'x86_64'
 }
 
-const OSS_INSTALL_CMD = 'curl -fsSL https://icecreamxin.oss-cn-beijing.aliyuncs.com/install-oss.sh | bash'
+const OSS_INSTALL_CMD =
+  'curl -fsSL https://icecreamxin.oss-cn-beijing.aliyuncs.com/install-oss.sh | bash'
 
 function openUrl(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+interface CmdBlockProps {
+  cmd: string
+  successMsg: string
+  onCopy: (cmd: string, msg: string) => void
+}
+
+function CmdBlock({ cmd, successMsg, onCopy }: CmdBlockProps) {
+  return (
+    <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
+      <span className="flex-1 select-all break-all">{cmd}</span>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-6 shrink-0 px-2 text-xs"
+        onClick={() => onCopy(cmd, successMsg)}
+      >
+        复制
+      </Button>
+    </div>
+  )
 }
 
 export function InstallPage() {
@@ -41,7 +66,7 @@ export function InstallPage() {
   function copyText(text: string, okMsg: string) {
     navigator.clipboard.writeText(text).then(
       () => toast.success(okMsg),
-      () => toast.error('复制失败，请手动选择复制')
+      () => toast.error('复制失败，请手动选择复制'),
     )
   }
 
@@ -55,6 +80,24 @@ export function InstallPage() {
   const dl = info?.downloads
   const scripts = info?.install_scripts
 
+  const mgmtCmds = [
+    {
+      label: '暂停',
+      desc: '停止服务，开机不再自动启动',
+      cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"',
+    },
+    {
+      label: '重新启动',
+      desc: '重新注册并启动服务',
+      cmd: 'launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.chatbotagent.connector.plist',
+    },
+    {
+      label: '卸载',
+      desc: '彻底删除服务及所有文件',
+      cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" && rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist && rm -f ~/.local/bin/chatbot-connector && rm -rf ~/.local/share/chatbot-connector',
+    },
+  ]
+
   return (
     <div className="mx-auto max-w-lg space-y-8 p-8">
       <div>
@@ -66,115 +109,145 @@ export function InstallPage() {
 
       {detected ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4">
-            <p className="font-medium text-green-600 dark:text-green-400">✓ 已连接本地 Local Connector</p>
-            <Button asChild className="mt-3 w-full">
-              <a href="/" target="_self" rel="noreferrer">
-                返回聊天 <ExternalLink size={14} className="ml-1" />
-              </a>
-            </Button>
-          </div>
+          <Card className="border-green-500/30 bg-green-500/10">
+            <CardContent className="space-y-3 p-4">
+              <p className="font-medium text-green-600 dark:text-green-400">
+                ✓ 已连接本地 Local Connector
+              </p>
+              <Button asChild className="w-full">
+                <a href="/" target="_self" rel="noreferrer">
+                  返回聊天 <ExternalLink size={14} className="ml-1" />
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
 
           {os === 'mac' && (
             <div className="space-y-2">
               <p className="text-sm font-medium text-muted-foreground">管理本地服务</p>
-              {[
-                {
-                  label: '暂停',
-                  desc: '停止服务，开机不再自动启动',
-                  cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"',
-                },
-                {
-                  label: '重新启动',
-                  desc: '重新注册并启动服务',
-                  cmd: 'launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.chatbotagent.connector.plist',
-                },
-                {
-                  label: '卸载',
-                  desc: '彻底删除服务及所有文件',
-                  cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" && rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist && rm -f ~/.local/bin/chatbot-connector && rm -rf ~/.local/share/chatbot-connector',
-                },
-              ].map(({ label, desc, cmd }) => (
-                <div key={label} className="rounded-lg border bg-card p-3 shadow-sm space-y-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-sm font-medium">{label}</span>
-                    <span className="text-xs text-muted-foreground">{desc}</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
-                    <span className="flex-1 select-all break-all">{cmd}</span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 shrink-0 px-2 text-xs"
-                      onClick={() => copyText(cmd, `已复制「${label}」命令`)}
-                    >
-                      复制
-                    </Button>
-                  </div>
-                </div>
+              {mgmtCmds.map(({ label, desc, cmd }) => (
+                <Card key={label}>
+                  <CardContent className="space-y-2 p-3">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm font-medium">{label}</span>
+                      <span className="text-xs text-muted-foreground">{desc}</span>
+                    </div>
+                    <CmdBlock
+                      cmd={cmd}
+                      successMsg={`已复制「${label}」命令`}
+                      onCopy={copyText}
+                    />
+                  </CardContent>
+                </Card>
               ))}
             </div>
           )}
         </div>
       ) : (
-        <div className="rounded-lg border bg-card p-4 shadow-sm space-y-2">
-          {os === 'mac' && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">推荐：终端一键安装（自动识别芯片）</p>
-              <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
-                <span className="flex-1 select-all break-all">{OSS_INSTALL_CMD}</span>
-                <Button size="sm" variant="ghost" className="h-6 shrink-0 px-2 text-xs"
-                  onClick={() => copyText(OSS_INSTALL_CMD, '已复制，粘贴到终端回车即可')}>
-                  复制
-                </Button>
-              </div>
-            </div>
-          )}
-          <p className="mb-1 text-sm font-medium">或手动下载安装包</p>
-          {os === 'mac' && dl?.mac_arm64 && chip === 'arm64' && (
-            <Button className="w-full" onClick={() => openUrl(dl.mac_arm64)}>
-              下载 Connector（Apple 芯片）
-            </Button>
-          )}
-          {os === 'mac' && dl?.mac_x86_64 && chip === 'x86_64' && (
-            <Button className="w-full" onClick={() => openUrl(dl.mac_x86_64)}>
-              下载 Connector（Intel）
-            </Button>
-          )}
-          {os === 'linux' && dl?.linux_x64 && (
-            <Button className="w-full" onClick={() => openUrl(dl.linux_x64)}>
-              下载 Connector（Linux x64）
-            </Button>
-          )}
-          {os === 'windows' && dl?.windows_exe && (
-            <Button className="w-full" onClick={() => openUrl(dl.windows_exe)}>
-              下载 Windows 安装包
-            </Button>
-          )}
-          {os === 'mac' && scripts?.mac && (
-            <Button variant="outline" className="w-full"
-              onClick={() => copyText(
-                `curl -fsSL '${scripts.mac}' | sh`,
-                '已复制：在终端中粘贴并回车'
-              )}>
-              一键复制安装命令（Mac）
-            </Button>
-          )}
-          {os === 'linux' && scripts?.linux && (
-            <Button variant="outline" className="w-full"
-              onClick={() => copyText(
-                `curl -fsSL '${scripts.linux}' | sh`,
-                '已复制：在终端中粘贴并回车'
-              )}>
-              一键复制安装命令（Linux）
-            </Button>
-          )}
-          {!dl && (
-            <p className="text-xs text-muted-foreground">
-              管理员未配置安装包版本号，无法直接下载。请使用上方命令行安装。
-            </p>
-          )}
-        </div>
+        <Tabs defaultValue={os}>
+          <TabsList className="w-full">
+            <TabsTrigger value="mac" className="flex-1">
+              Mac
+            </TabsTrigger>
+            <TabsTrigger value="linux" className="flex-1">
+              Linux
+            </TabsTrigger>
+            <TabsTrigger value="windows" className="flex-1">
+              Windows
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="mac" className="space-y-3 pt-2">
+            <Card>
+              <CardContent className="space-y-2 p-4">
+                <p className="text-sm font-medium">推荐：终端一键安装（自动识别芯片）</p>
+                <CmdBlock
+                  cmd={OSS_INSTALL_CMD}
+                  successMsg="已复制，粘贴到终端回车即可"
+                  onCopy={copyText}
+                />
+              </CardContent>
+            </Card>
+            <p className="text-sm font-medium">或手动下载安装包</p>
+            {dl?.mac_arm64 && chip === 'arm64' && (
+              <Button className="w-full" onClick={() => openUrl(dl.mac_arm64!)}>
+                下载 Connector（Apple 芯片）
+              </Button>
+            )}
+            {dl?.mac_x86_64 && chip === 'x86_64' && (
+              <Button className="w-full" onClick={() => openUrl(dl.mac_x86_64!)}>
+                下载 Connector（Intel）
+              </Button>
+            )}
+            {scripts?.mac && (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() =>
+                  copyText(
+                    `curl -fsSL '${scripts.mac}' | sh`,
+                    '已复制：在终端中粘贴并回车',
+                  )
+                }
+              >
+                一键复制安装命令（Mac）
+              </Button>
+            )}
+            {!dl && (
+              <p className="text-xs text-muted-foreground">
+                管理员未配置安装包版本号，请使用上方命令行安装。
+              </p>
+            )}
+          </TabsContent>
+
+          <TabsContent value="linux" className="space-y-3 pt-2">
+            <Card>
+              <CardContent className="space-y-2 p-4">
+                {dl?.linux_x64 && (
+                  <Button className="w-full" onClick={() => openUrl(dl.linux_x64!)}>
+                    下载 Connector（Linux x64）
+                  </Button>
+                )}
+                {scripts?.linux && (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() =>
+                      copyText(
+                        `curl -fsSL '${scripts.linux}' | sh`,
+                        '已复制：在终端中粘贴并回车',
+                      )
+                    }
+                  >
+                    一键复制安装命令（Linux）
+                  </Button>
+                )}
+                {!dl?.linux_x64 && !scripts?.linux && (
+                  <p className="text-xs text-muted-foreground">
+                    管理员未配置安装包，请联系管理员。
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="windows" className="space-y-3 pt-2">
+            <Card>
+              <CardContent className="space-y-2 p-4">
+                {dl?.windows_exe && (
+                  <Button className="w-full" onClick={() => openUrl(dl.windows_exe!)}>
+                    下载 Windows 安装包
+                  </Button>
+                )}
+                {!dl?.windows_exe && (
+                  <p className="text-xs text-muted-foreground">
+                    管理员未配置 Windows 安装包，请联系管理员。
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       )}
 
       <InstallSteps steps={steps} />

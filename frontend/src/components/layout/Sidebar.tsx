@@ -23,6 +23,8 @@ import { Separator } from '@/components/ui/separator'
 import {
   Sheet,
   SheetContent,
+  SheetHeader,
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
 import {
@@ -161,6 +163,9 @@ export function MobileSidebarTrigger() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-60 p-0">
+        <SheetHeader className="sr-only">
+          <SheetTitle>导航菜单</SheetTitle>
+        </SheetHeader>
         <SidebarContent />
       </SheetContent>
     </Sheet>

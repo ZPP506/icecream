@@ -40,6 +40,14 @@ function SidebarContent() {
 
   return (
     <div className="flex h-full flex-col">
+        <div className="flex items-center gap-2 px-3 py-3">
+          <img src="/logo.png" alt="雪糕" className="h-8 w-8 rounded-lg object-cover" />
+          <div className="flex flex-col leading-tight">
+            <span className="text-sm font-semibold">雪糕</span>
+            <span className="text-[10px] text-muted-foreground">Chatbot AI 个人助手</span>
+          </div>
+        </div>
+        <Separator />
         <NavigationMenu className="max-w-none px-2 py-2">
           <NavigationMenuList className="gap-1">
             <NavigationMenuItem>

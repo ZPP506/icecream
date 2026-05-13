@@ -35,10 +35,10 @@ export function ConnectorBanner() {
       <AlertTriangle className="h-4 w-4 !text-amber-600 dark:!text-amber-400" />
       <AlertDescription className="flex flex-wrap items-center justify-center gap-2">
         <span>
-          本机文件、Shell、系统提醒尚未连接。完成一次下载/安装并运行 Local Connector 后即可使用。
+          雪糕还没连接你的电脑，文件操作、命令执行和系统提醒暂不可用。
         </span>
         <Button size="sm" asChild>
-          <Link to="/install">一键下载并连接</Link>
+          <Link to="/install">帮雪糕连上电脑</Link>
         </Button>
       </AlertDescription>
     </Alert>

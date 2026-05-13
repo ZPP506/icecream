@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -106,11 +107,12 @@ export function InstallPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-lg space-y-8 p-8">
+    <div className="h-full min-h-0 overflow-y-auto overscroll-contain">
+      <div className="mx-auto max-w-lg space-y-8 p-8 pb-16">
       <div>
-        <h1 className="text-2xl font-bold">连接本机能力（Local Connector）</h1>
+        <h1 className="text-2xl font-bold">让雪糕连接你的电脑</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          聊天仍在云端；本机代理只负责文件、Shell 与提醒。安装完成后保持网页打开，即可使用本机能力。
+          对话仍在云端；本机小程序只负责读写文件、执行命令和发送提醒。安装后保持页面打开，雪糕就能帮你操作本机了。
         </p>
       </div>
 
@@ -119,12 +121,12 @@ export function InstallPage() {
           <Card className="border-green-500/30 bg-green-500/10">
             <CardContent className="space-y-3 p-4">
               <p className="font-medium text-green-600 dark:text-green-400">
-                ✓ 已连接本地 Local Connector
+                ✓ 雪糕已连接你的电脑
               </p>
               <Button asChild className="w-full">
-                <a href="/" target="_self" rel="noreferrer">
+                <Link to="/">
                   返回聊天 <ExternalLink size={14} className="ml-1" />
-                </a>
+                </Link>
               </Button>
             </CardContent>
           </Card>
@@ -235,6 +237,7 @@ export function InstallPage() {
       )}
 
       <InstallSteps steps={steps} />
+      </div>
     </div>
   )
 }

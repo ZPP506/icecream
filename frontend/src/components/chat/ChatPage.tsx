@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { getSessionHistory } from '@/api/client'
 import { useChat } from '@/hooks/useChat'
 import { useChatStore } from '@/stores/chatStore'
@@ -10,8 +10,8 @@ import { MessageList } from './MessageList'
 export function ChatPage() {
   const { currentSessionId, sessions, createSession } = useSessionStore()
   const { setMessages } = useChatStore()
+  const [suggestion, setSuggestion] = useState<string | undefined>()
 
-  // Always ensure an active session exists
   useEffect(() => {
     if (!currentSessionId) {
       if (sessions.length > 0) {
@@ -22,7 +22,6 @@ export function ChatPage() {
     }
   }, [currentSessionId, sessions, createSession])
 
-  // Load server-side history whenever the active session changes
   useEffect(() => {
     if (!currentSessionId) return
     getSessionHistory(currentSessionId)
@@ -46,8 +45,16 @@ export function ChatPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <MessageList sessionId={currentSessionId} />
-      <ChatInput onSend={send} disabled={sending} />
+      <MessageList
+        sessionId={currentSessionId}
+        onSuggest={(text) => setSuggestion(text)}
+      />
+      <ChatInput
+        onSend={send}
+        disabled={sending}
+        defaultValue={suggestion}
+        onDefaultValueConsumed={() => setSuggestion(undefined)}
+      />
     </div>
   )
 }

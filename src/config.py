@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     shell_timeout_seconds: int = 30
     connector_public_base_url: str = "https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent"
     connector_package_version: str = ""
+    connector_oss_base_url: str = ""  # 若设置，.pkg 和 .tar.gz 从 OSS 直接下载
 
     @property
     def skills_path(self) -> Path:

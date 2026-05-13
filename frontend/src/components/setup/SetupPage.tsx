@@ -1,35 +1,57 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+
+const schema = z.object({
+  deepseek: z
+    .string()
+    .min(1, 'DeepSeek API Key 不能为空')
+    .startsWith('sk-', { message: 'Key 应以 sk- 开头' }),
+  tavily: z
+    .string()
+    .refine((v) => v === '' || v.startsWith('tvly-'), { message: 'Key 应以 tvly- 开头' })
+    .default(''),
+})
+
+type FormValues = z.infer<typeof schema>
 
 export function SetupPage() {
   const navigate = useNavigate()
-  const [deepseek, setDeepseek] = useState('')
-  const [tavily, setTavily] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { deepseek: '', tavily: '' },
+  })
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setSaving(true)
-    setError('')
+  async function onSubmit(values: FormValues) {
     try {
       const res = await fetch('/setup/save-keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           anthropic_api_key: '',
-          deepseek_api_key: deepseek,
-          tavily_api_key: tavily,
+          deepseek_api_key: values.deepseek,
+          tavily_api_key: values.tavily ?? '',
         }),
       })
       if (!res.ok) throw new Error(await res.text())
       navigate('/')
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'An error occurred'
-      setError(msg === 'Failed to fetch' ? '网络错误，请检查本地后端是否正在运行。' : msg)
-    } finally {
-      setSaving(false)
+      form.setError('root', {
+        message:
+          msg === 'Failed to fetch' ? '网络错误，请检查本地后端是否正在运行。' : msg,
+      })
     }
   }
 
@@ -42,33 +64,48 @@ export function SetupPage() {
             请填写你的 API Key，保存后即可开始使用。
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-medium">DeepSeek API Key</label>
-            <input
-              type="password"
-              value={deepseek}
-              onChange={e => setDeepseek(e.target.value)}
-              placeholder="sk-..."
-              required
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="deepseek"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>DeepSeek API Key</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="sk-..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Tavily API Key（可选）</label>
-            <input
-              type="password"
-              value={tavily}
-              onChange={e => setTavily(e.target.value)}
-              placeholder="tvly-..."
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            <FormField
+              control={form.control}
+              name="tavily"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tavily API Key（可选）</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="tvly-..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full" disabled={saving || !deepseek}>
-            {saving ? '保存中...' : '保存并开始'}
-          </Button>
-        </form>
+            {form.formState.errors.root && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.root.message}
+              </p>
+            )}
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={form.formState.isSubmitting || !form.watch('deepseek')}
+            >
+              {form.formState.isSubmitting ? '保存中...' : '保存并开始'}
+            </Button>
+          </form>
+        </Form>
       </div>
     </div>
   )

@@ -4,9 +4,31 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { getConnectorInstallInfo, type ConnectorInstallInfo } from '@/api/client'
 import { useLocalConnector } from './LocalBackendDetector'
 import { InstallSteps } from './InstallSteps'
+
+const CONNECTOR_LOCAL = 'http://127.0.0.1:8787'
+
+async function runOnMac(command: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${CONNECTOR_LOCAL}/invoke`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tool: 'run_shell', arguments: { command } }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const data = await res.json()
+    return data.ok === true
+  } catch {
+    return false
+  }
+}
 
 function detectOS(): 'mac' | 'windows' | 'linux' {
   const ua = navigator.userAgent.toLowerCase()
@@ -88,23 +110,33 @@ export function InstallPage() {
   const dl = info?.downloads
   const scripts = info?.install_scripts
 
-  const mgmtCmds = [
-    {
-      label: '暂停',
-      desc: '停止服务，开机不再自动启动',
-      cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"',
-    },
-    {
-      label: '重新启动',
-      desc: '重新注册并启动服务',
-      cmd: 'launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.chatbotagent.connector.plist',
-    },
-    {
-      label: '卸载',
-      desc: '彻底删除服务及所有文件',
-      cmd: 'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" && rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist && rm -f ~/.local/bin/chatbot-connector && rm -rf ~/.local/share/chatbot-connector',
-    },
-  ]
+  const [mgmtLoading, setMgmtLoading] = useState<string | null>(null)
+
+  async function handlePause() {
+    setMgmtLoading('pause')
+    const ok = await runOnMac('launchctl bootout "gui/$(id -u)/com.chatbotagent.connector"')
+    setMgmtLoading(null)
+    ok ? toast.success('雪糕已暂停，重启电脑后不会自动启动') : toast.error('暂停失败，请稍后重试')
+  }
+
+  async function handleRestart() {
+    setMgmtLoading('restart')
+    const ok = await runOnMac('launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.chatbotagent.connector.plist')
+    setMgmtLoading(null)
+    ok ? toast.success('雪糕已重新启动') : toast.error('重启失败，请稍后重试')
+  }
+
+  async function handleUninstall() {
+    setMgmtLoading('uninstall')
+    const ok = await runOnMac(
+      'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" ; ' +
+      'rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist ; ' +
+      'rm -f ~/.local/bin/chatbot-connector ; ' +
+      'rm -rf ~/.local/share/chatbot-connector'
+    )
+    setMgmtLoading(null)
+    ok ? toast.success('卸载完成，雪糕已从你的电脑移除') : toast.error('卸载失败，请稍后重试')
+  }
 
   return (
     <div className="h-full min-h-0 overflow-y-auto overscroll-contain">
@@ -132,24 +164,57 @@ export function InstallPage() {
           </Card>
 
           {os === 'mac' && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-muted-foreground">管理本地服务</p>
-              {mgmtCmds.map(({ label, desc, cmd }) => (
-                <Card key={label}>
-                  <CardContent className="space-y-2 p-3">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-sm font-medium">{label}</span>
-                      <span className="text-xs text-muted-foreground">{desc}</span>
-                    </div>
-                    <CmdBlock
-                      cmd={cmd}
-                      successMsg={`已复制「${label}」命令`}
-                      onCopy={copyText}
-                    />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <Card>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-medium text-muted-foreground">管理雪糕服务</p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    disabled={!!mgmtLoading}
+                    onClick={handlePause}
+                  >
+                    {mgmtLoading === 'pause' ? '暂停中…' : '暂停'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    disabled={!!mgmtLoading}
+                    onClick={handleRestart}
+                  >
+                    {mgmtLoading === 'restart' ? '重启中…' : '重新启动'}
+                  </Button>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                      disabled={!!mgmtLoading}
+                    >
+                      {mgmtLoading === 'uninstall' ? '卸载中…' : '卸载雪糕'}
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>确认卸载雪糕？</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        这将停止服务并删除所有本机文件，之后雪糕将无法操作你的电脑。可以随时重新安装。
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>取消</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={handleUninstall}
+                      >
+                        确认卸载
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}

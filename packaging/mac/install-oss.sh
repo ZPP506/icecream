@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="chatbot-connector"
-INSTALL_DIR="$HOME/.local/share/$APP_NAME"
+APP_NAME="icecream"
+SHARE_DIR="$HOME/.local/share"
+INSTALL_DIR="$SHARE_DIR/$APP_NAME.app"
+BINARY="$INSTALL_DIR/Contents/MacOS/$APP_NAME"
+LOGS_DIR="$INSTALL_DIR/logs"
 BIN_DIR="$HOME/.local/bin"
 
-# 默认使用你当前的 OSS 包地址；可通过环境变量覆盖
 ARCH=$(uname -m)  # arm64 or x86_64
-DEFAULT_URL="https://icecreamxin.oss-cn-beijing.aliyuncs.com/chatbot-connector-mac-${ARCH}.tar.gz"
+DEFAULT_URL="https://icecreamxin.oss-cn-beijing.aliyuncs.com/icecream-mac-${ARCH}.tar.gz"
 CONNECTOR_TARBALL_URL="${CONNECTOR_TARBALL_URL:-$DEFAULT_URL}"
 CONNECTOR_WS_URL="${CONNECTOR_WS_URL:-ws://127.0.0.1:8000/ws/connector}"
 CONNECTOR_ID="${CONNECTOR_ID:-default}"
 CONNECTOR_TOKEN="${CONNECTOR_TOKEN:-dev-connector-token}"
 
-TARBALL_TMP="/tmp/chatbot-connector-mac-${ARCH}.tar.gz"
+TARBALL_TMP="/tmp/icecream-mac-${ARCH}.tar.gz"
 
 echo "Installing $APP_NAME from OSS..."
 echo "Download: $CONNECTOR_TARBALL_URL"
 
-mkdir -p "$INSTALL_DIR"
+mkdir -p "$SHARE_DIR"
 curl -fsSL "$CONNECTOR_TARBALL_URL" -o "$TARBALL_TMP"
-tar -xzf "$TARBALL_TMP" -C "$INSTALL_DIR" --strip-components=1
+rm -rf "$INSTALL_DIR"
+tar -xzf "$TARBALL_TMP" -C "$SHARE_DIR"
 rm -f "$TARBALL_TMP"
 
 xattr -dr com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
+rm -rf "$SHARE_DIR/$APP_NAME" 2>/dev/null || true  # 清理旧版平铺安装
 
 umask 077
 cat > "$INSTALL_DIR/connector.env" <<EOF
@@ -36,17 +40,18 @@ chmod 600 "$INSTALL_DIR/connector.env"
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/$APP_NAME" <<'EOF'
 #!/usr/bin/env bash
-INSTALL_DIR="$HOME/.local/share/chatbot-connector"
-cd "$INSTALL_DIR"
+BINARY="$HOME/.local/share/icecream.app/Contents/MacOS/icecream"
+INSTALL_DIR="$(dirname "$BINARY")/.."
+cd "$(dirname "$BINARY")"
 set -a
-# shellcheck disable=SC1091
-source "$INSTALL_DIR/connector.env"
+ENV_FILE="$HOME/.local/share/icecream.app/connector.env"
+[ -f "$ENV_FILE" ] && source "$ENV_FILE"
 set +a
-exec "$INSTALL_DIR/chatbot-connector" "$@"
+exec "$BINARY" "$@"
 EOF
 chmod +x "$BIN_DIR/$APP_NAME"
 
-mkdir -p "$INSTALL_DIR/logs"
+mkdir -p "$LOGS_DIR"
 LAUNCH_LABEL="com.chatbotagent.connector"
 PLIST="$HOME/Library/LaunchAgents/${LAUNCH_LABEL}.plist"
 LAUNCHER_ABS="$HOME/.local/bin/$APP_NAME"
@@ -68,9 +73,9 @@ cat > "$PLIST" <<EOF
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>${INSTALL_DIR}/logs/launchd.out.log</string>
+  <string>${LOGS_DIR}/launchd.out.log</string>
   <key>StandardErrorPath</key>
-  <string>${INSTALL_DIR}/logs/launchd.err.log</string>
+  <string>${LOGS_DIR}/launchd.err.log</string>
 </dict>
 </plist>
 EOF
@@ -82,7 +87,9 @@ fi
 
 echo ""
 echo "Installation complete!"
-echo "Local Connector is registered as a background service."
-echo "Logs: $INSTALL_DIR/logs/launchd.{out,err}.log"
+echo "请在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中将「雪糕」加入允许列表。"
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2>/dev/null || true
+echo ""
+echo "Logs: $LOGS_DIR/launchd.{out,err}.log"
 echo "Check status: launchctl print gui/${UID_NUM}/${LAUNCH_LABEL}"
 echo "Stop service: launchctl bootout gui/${UID_NUM}/${LAUNCH_LABEL}"

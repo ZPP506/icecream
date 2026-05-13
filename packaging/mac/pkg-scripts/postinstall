@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="chatbot-connector"
+APP_NAME="icecream"
 LAUNCH_LABEL="com.chatbotagent.connector"
-PAYLOAD_DIR="/usr/local/share/$APP_NAME"
+PAYLOAD_DIR="/usr/local/share/icecream.app"
 
 # pkg postinstall 以 root 运行，需要检测真实登录用户
 CURRENT_USER=$(stat -f '%Su' /dev/console 2>/dev/null || echo "")
@@ -15,33 +15,37 @@ fi
 USER_HOME=$(eval echo ~"$CURRENT_USER")
 UID_NUM=$(id -u "$CURRENT_USER")
 
-INSTALL_DIR="$USER_HOME/.local/share/$APP_NAME"
+INSTALL_DIR="$USER_HOME/.local/share/icecream.app"
+BINARY="$INSTALL_DIR/Contents/MacOS/$APP_NAME"
+LOGS_DIR="$INSTALL_DIR/logs"
 BIN_DIR="$USER_HOME/.local/bin"
 PLIST="$USER_HOME/Library/LaunchAgents/${LAUNCH_LABEL}.plist"
 LAUNCHER_ABS="$BIN_DIR/$APP_NAME"
 
-# 1. 复制 binary 到用户目录
-mkdir -p "$INSTALL_DIR"
-cp -R "$PAYLOAD_DIR/" "$INSTALL_DIR/"
+# 1. 复制 .app bundle 到用户目录，清理旧版平铺安装
+mkdir -p "$USER_HOME/.local/share"
+rm -rf "$INSTALL_DIR"
+cp -R "$PAYLOAD_DIR" "$USER_HOME/.local/share/"
 chown -R "$CURRENT_USER" "$INSTALL_DIR"
 xattr -dr com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
+rm -rf "$USER_HOME/.local/share/icecream" 2>/dev/null || true
 
 # 2. 创建 wrapper 启动脚本
 mkdir -p "$BIN_DIR"
 chown "$CURRENT_USER" "$BIN_DIR"
 cat > "$LAUNCHER_ABS" <<'EOF'
 #!/usr/bin/env bash
-INSTALL_DIR="$HOME/.local/share/chatbot-connector"
-cd "$INSTALL_DIR"
-exec "$INSTALL_DIR/chatbot-connector" "$@"
+BINARY="$HOME/.local/share/icecream.app/Contents/MacOS/icecream"
+cd "$(dirname "$BINARY")"
+exec "$BINARY" "$@"
 EOF
 chmod +x "$LAUNCHER_ABS"
 chown "$CURRENT_USER" "$LAUNCHER_ABS"
 
 # 3. 写入 LaunchAgent plist
 mkdir -p "$USER_HOME/Library/LaunchAgents"
-mkdir -p "$INSTALL_DIR/logs"
-chown -R "$CURRENT_USER" "$INSTALL_DIR/logs"
+mkdir -p "$LOGS_DIR"
+chown -R "$CURRENT_USER" "$LOGS_DIR"
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -59,9 +63,9 @@ cat > "$PLIST" <<EOF
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>${INSTALL_DIR}/logs/launchd.out.log</string>
+  <string>${LOGS_DIR}/launchd.out.log</string>
   <key>StandardErrorPath</key>
-  <string>${INSTALL_DIR}/logs/launchd.err.log</string>
+  <string>${LOGS_DIR}/launchd.err.log</string>
 </dict>
 </plist>
 EOF
@@ -76,4 +80,16 @@ fi
 # 5. 清理 payload（只是传输媒介）
 rm -rf "$PAYLOAD_DIR"
 
-echo "chatbot-connector installed and started for user: $CURRENT_USER"
+# 6. 引导用户授予完全磁盘访问权限
+echo ""
+echo "=================================================="
+echo "重要：请授予「完全磁盘访问权限」"
+echo "=================================================="
+echo "为让雪糕 AI助手读写任意位置的文件，请在打开的"
+echo "系统设置中，将「雪糕」添加到完全磁盘访问权限列表。"
+echo ""
+sudo -u "$CURRENT_USER" open \
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" \
+    2>/dev/null || true
+
+echo "$APP_NAME installed and started for user: $CURRENT_USER"

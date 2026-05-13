@@ -25,7 +25,7 @@ uv run pyinstaller -y \
 
 echo "=== Building Local Connector bundle ==="
 uv run pyinstaller -y \
-  --name chatbot-connector \
+  --name icecream \
   --onedir \
   --add-data "skills:skills" \
   --hidden-import uvicorn.lifespan.on \
@@ -34,17 +34,24 @@ uv run pyinstaller -y \
 
 if [[ "$PLATFORM" == "darwin" || "$PLATFORM" == "mac" ]]; then
   echo "=== Ad-hoc signing bundles (macOS Gatekeeper) ==="
-  for bundle in chatbot-agent chatbot-connector; do
+  for bundle in chatbot-agent icecream; do
     bundle_dir="$DIST/$bundle"
     if [ -d "$bundle_dir" ]; then
-      # Sign all dylibs and .so files first (inside-out order required)
       find "$bundle_dir" \( -name "*.dylib" -o -name "*.so" \) \
         -exec codesign --force --sign - {} \;
-      # Sign the main executable last
       codesign --force --sign - "$bundle_dir/$bundle"
       echo "Signed: $bundle"
     fi
   done
+
+  echo "=== Wrapping icecream in .app bundle (required for macOS TCC permissions) ==="
+  APP_BUNDLE="$DIST/icecream.app"
+  rm -rf "$APP_BUNDLE"
+  mkdir -p "$APP_BUNDLE/Contents/MacOS"
+  cp -R "$DIST/icecream/." "$APP_BUNDLE/Contents/MacOS/"
+  cp "$ROOT/packaging/mac/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
+  codesign --force --deep --sign - "$APP_BUNDLE"
+  echo "Wrapped: $APP_BUNDLE"
 fi
 
 echo "=== Packaging for $PLATFORM ==="
@@ -54,9 +61,9 @@ case "$PLATFORM" in
     ;;
   linux)
     tar -czf "$DIST/chatbot-agent-linux-x64.tar.gz" -C "$DIST" chatbot-agent
-    tar -czf "$DIST/chatbot-connector-linux-x64.tar.gz" -C "$DIST" chatbot-connector
+    tar -czf "$DIST/icecream-linux-x64.tar.gz" -C "$DIST" icecream
     echo "Built: $DIST/chatbot-agent-linux-x64.tar.gz"
-    echo "Built: $DIST/chatbot-connector-linux-x64.tar.gz"
+    echo "Built: $DIST/icecream-linux-x64.tar.gz"
     ;;
   windows|mingw*|msys*)
     echo "Run Inno Setup compiler on packaging/windows/installer.iss"

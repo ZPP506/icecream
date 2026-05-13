@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.chatbotagent.connector</string>
+    <key>CFBundleName</key>
+    <string>雪糕</string>
+    <key>CFBundleDisplayName</key>
+    <string>雪糕</string>
+    <key>CFBundleVersion</key>
+    <string>1.0.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>icecream</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>LSBackgroundOnly</key>
+    <true/>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>雪糕 AI助手需要读写桌面文件，以执行您发起的文件操作指令。</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>雪糕 AI助手需要读写文稿文件夹，以执行您发起的文件操作指令。</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>雪糕 AI助手需要读写下载文件夹，以执行您发起的文件操作指令。</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>雪糕 AI助手需要访问外置磁盘，以执行您发起的文件操作指令。</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>雪糕 AI助手需要发送系统通知，以触发您设置的提醒。</string>
+</dict>
+</plist>

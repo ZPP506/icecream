@@ -9,12 +9,20 @@ class BrowserRelay:
     def __init__(self) -> None:
         self._sessions: dict[str, WebSocket] = {}
         self._pending: dict[str, asyncio.Future] = {}
+        self._env_cache: dict[str, dict] = {}
 
     async def register(self, session_id: str, ws: WebSocket) -> None:
         self._sessions[session_id] = ws
 
     async def unregister(self, session_id: str) -> None:
         self._sessions.pop(session_id, None)
+        self._env_cache.pop(session_id, None)
+
+    def get_env(self, session_id: str) -> dict | None:
+        return self._env_cache.get(session_id)
+
+    def set_env(self, session_id: str, env: dict) -> None:
+        self._env_cache[session_id] = env
 
     def handle_tool_result(self, payload: dict) -> None:
         request_id = payload.get("request_id", "")

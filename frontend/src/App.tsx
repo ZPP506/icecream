@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ChatPage } from '@/components/chat/ChatPage'
 import { SkillsPage } from '@/components/skills/SkillsPage'
@@ -8,7 +9,7 @@ import { InstallPage } from '@/components/install/InstallPage'
 
 export default function App() {
   return (
-    <>
+    <TooltipProvider>
       <Routes>
         <Route path="setup" element={<SetupPage />} />
         <Route element={<AppLayout />}>
@@ -19,6 +20,6 @@ export default function App() {
         </Route>
       </Routes>
       <Toaster />
-    </>
+    </TooltipProvider>
   )
 }

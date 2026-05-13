@@ -19,7 +19,6 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import type { Skill } from '@/types'
@@ -45,8 +44,7 @@ export function SkillCard({ skill, onRefresh }: Props) {
   }
 
   return (
-    <TooltipProvider>
-      <HoverCard>
+    <HoverCard>
         <HoverCardTrigger asChild>
           <Card className="cursor-default">
             <CardHeader className="pb-2">
@@ -124,6 +122,5 @@ export function SkillCard({ skill, onRefresh }: Props) {
           </div>
         </HoverCardContent>
       </HoverCard>
-    </TooltipProvider>
   )
 }

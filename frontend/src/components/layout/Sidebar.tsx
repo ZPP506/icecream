@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button'
 import {
   NavigationMenu,
   NavigationMenuItem,
-  NavigationMenuLink,
   NavigationMenuList,
 } from '@/components/ui/navigation-menu'
 import { Separator } from '@/components/ui/separator'
@@ -30,7 +29,6 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -41,36 +39,33 @@ function SidebarContent() {
     useSessionStore()
 
   return (
-    <TooltipProvider>
-      <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col">
         <NavigationMenu className="max-w-none px-2 py-2">
           <NavigationMenuList className="gap-1">
             <NavigationMenuItem>
-              <NavLink to="/skills">
-                {({ isActive }) => (
-                  <NavigationMenuLink
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted',
-                      isActive && 'bg-muted',
-                    )}
-                  >
-                    <Wrench size={15} /> Skills
-                  </NavigationMenuLink>
-                )}
+              <NavLink
+                to="/skills"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted',
+                    isActive && 'bg-muted',
+                  )
+                }
+              >
+                <Wrench size={15} /> Skills
               </NavLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavLink to="/install">
-                {({ isActive }) => (
-                  <NavigationMenuLink
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted',
-                      isActive && 'bg-muted',
-                    )}
-                  >
-                    <Download size={15} /> 本机连接
-                  </NavigationMenuLink>
-                )}
+              <NavLink
+                to="/install"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted',
+                    isActive && 'bg-muted',
+                  )
+                }
+              >
+                <Download size={15} /> 本机连接
               </NavLink>
             </NavigationMenuItem>
           </NavigationMenuList>
@@ -93,11 +88,19 @@ function SidebarContent() {
           {sessions.map((session) => (
             <div
               key={session.id}
+              role="button"
+              tabIndex={0}
               className={cn(
                 'group flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted',
                 currentSessionId === session.id && 'bg-muted font-medium',
               )}
               onClick={() => selectSession(session.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  selectSession(session.id)
+                }
+              }}
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <MessageSquare size={13} className="shrink-0 text-muted-foreground" />
@@ -141,7 +144,6 @@ function SidebarContent() {
           ))}
         </nav>
       </div>
-    </TooltipProvider>
   )
 }
 

@@ -70,12 +70,19 @@ export function InstallPage() {
     )
   }
 
-  const steps = [
-    { label: '点击按钮下载或复制安装命令', done: detected },
-    { label: '在本机完成安装后运行 chatbot-connector', done: detected },
-    { label: '本页显示「已连接」', done: detected },
-    { label: '返回聊天即可使用本机能力', done: detected },
-  ]
+  const steps = os === 'mac'
+    ? [
+        { label: '下载 .pkg 安装包', done: detected },
+        { label: '双击安装包，按提示完成安装', done: detected },
+        { label: '本页显示「已连接」', done: detected },
+        { label: '返回聊天即可使用本机能力', done: detected },
+      ]
+    : [
+        { label: '点击按钮下载或复制安装命令', done: detected },
+        { label: '在本机完成安装后运行 chatbot-connector', done: detected },
+        { label: '本页显示「已连接」', done: detected },
+        { label: '返回聊天即可使用本机能力', done: detected },
+      ]
 
   const dl = info?.downloads
   const scripts = info?.install_scripts
@@ -158,46 +165,56 @@ export function InstallPage() {
           </TabsList>
 
           <TabsContent value="mac" className="space-y-3 pt-2">
-            <Card>
-              <CardContent className="space-y-2 p-4">
-                <p className="text-sm font-medium">推荐：终端一键安装（自动识别芯片）</p>
-                <CmdBlock
-                  cmd={OSS_INSTALL_CMD}
-                  successMsg="已复制，粘贴到终端回车即可"
-                  onCopy={copyText}
-                />
-              </CardContent>
-            </Card>
-            <p className="text-sm font-medium">或手动下载安装包</p>
-            {dl?.mac_arm64 && chip === 'arm64' && (
-              <Button className="w-full" onClick={() => openUrl(dl.mac_arm64!)}>
-                下载 Connector（Apple 芯片）
-              </Button>
-            )}
-            {dl?.mac_x86_64 && chip === 'x86_64' && (
-              <Button className="w-full" onClick={() => openUrl(dl.mac_x86_64!)}>
-                下载 Connector（Intel）
-              </Button>
-            )}
-            {scripts?.mac && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() =>
-                  copyText(
-                    `curl -fsSL '${scripts.mac}' | sh`,
-                    '已复制：在终端中粘贴并回车',
-                  )
-                }
-              >
-                一键复制安装命令（Mac）
-              </Button>
-            )}
-            {!dl && (
-              <p className="text-xs text-muted-foreground">
-                管理员未配置安装包版本号，请使用上方命令行安装。
-              </p>
-            )}
+            <div className="space-y-3">
+              <div className="rounded-lg border bg-card p-4 shadow-sm space-y-3">
+                <p className="text-sm font-medium">下载安装包</p>
+                {chip === 'arm64' && dl?.mac_arm64_pkg && (
+                  <Button className="w-full" onClick={() => openUrl(dl.mac_arm64_pkg!)}>
+                    下载 Connector 安装包（Apple 芯片）
+                  </Button>
+                )}
+                {chip === 'x86_64' && dl?.mac_x86_64_pkg && (
+                  <Button className="w-full" onClick={() => openUrl(dl.mac_x86_64_pkg!)}>
+                    下载 Connector 安装包（Intel）
+                  </Button>
+                )}
+                {!dl?.mac_arm64_pkg && !dl?.mac_x86_64_pkg && (
+                  <p className="text-xs text-muted-foreground">
+                    管理员未配置安装包版本号，请使用下方命令行安装。
+                  </p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  双击 .pkg 文件，按提示完成安装，服务将自动在后台运行。
+                </p>
+              </div>
+
+              <details className="rounded-lg border bg-card p-3 shadow-sm">
+                <summary className="cursor-pointer select-none text-sm text-muted-foreground">
+                  高级选项（命令行安装）
+                </summary>
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
+                    <span className="flex-1 select-all break-all">{OSS_INSTALL_CMD}</span>
+                    <Button size="sm" variant="ghost" className="h-6 shrink-0 px-2 text-xs"
+                      onClick={() => copyText(OSS_INSTALL_CMD, '已复制，粘贴到终端回车即可')}>
+                      复制
+                    </Button>
+                  </div>
+                  {dl?.mac_arm64 && chip === 'arm64' && (
+                    <Button variant="outline" size="sm" className="w-full text-xs"
+                      onClick={() => openUrl(dl.mac_arm64!)}>
+                      下载 .tar.gz（Apple 芯片）
+                    </Button>
+                  )}
+                  {dl?.mac_x86_64 && chip === 'x86_64' && (
+                    <Button variant="outline" size="sm" className="w-full text-xs"
+                      onClick={() => openUrl(dl.mac_x86_64!)}>
+                      下载 .tar.gz（Intel）
+                    </Button>
+                  )}
+                </div>
+              </details>
+            </div>
           </TabsContent>
 
           <TabsContent value="linux" className="space-y-3 pt-2">

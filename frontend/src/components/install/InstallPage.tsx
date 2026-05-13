@@ -14,10 +14,11 @@ function detectOS(): 'mac' | 'windows' | 'linux' {
   return 'linux'
 }
 
-function macChip(): 'arm64' | 'x86_64' {
+function macChip(): 'arm64' | 'x86_64' | null {
   const ua = navigator.userAgent.toLowerCase()
-  if (ua.includes('mac') && (ua.includes('arm') || ua.includes('aarch64'))) return 'arm64'
-  return 'x86_64'
+  if (ua.includes('arm') || ua.includes('aarch64')) return 'arm64'
+  // Safari/Chrome on Apple Silicon still reports Intel UA — can't distinguish, return null
+  return null
 }
 
 const OSS_INSTALL_CMD =
@@ -169,9 +170,14 @@ export function InstallPage() {
               一键复制安装命令（Linux）
             </Button>
           )}
-          {!dl && (
+          {os === 'linux' && !dl?.linux_x64 && !scripts?.linux && (
             <p className="text-xs text-muted-foreground">
-              管理员未配置安装包版本号，无法直接下载。请使用上方命令行安装。
+              管理员未配置安装包版本号，无法直接下载，请联系管理员。
+            </p>
+          )}
+          {os === 'windows' && !dl?.windows_exe && (
+            <p className="text-xs text-muted-foreground">
+              管理员未配置安装包版本号，无法直接下载，请联系管理员。
             </p>
           )}
         </div>
@@ -181,12 +187,12 @@ export function InstallPage() {
         <div className="space-y-3">
           <div className="rounded-lg border bg-card p-4 shadow-sm space-y-3">
             <p className="text-sm font-medium">下载安装包</p>
-            {chip === 'arm64' && dl?.mac_arm64_pkg && (
+            {dl?.mac_arm64_pkg && (chip === 'arm64' || chip === null) && (
               <Button className="w-full" onClick={() => openUrl(dl.mac_arm64_pkg!)}>
                 下载 Connector 安装包（Apple 芯片）
               </Button>
             )}
-            {chip === 'x86_64' && dl?.mac_x86_64_pkg && (
+            {dl?.mac_x86_64_pkg && (chip === 'x86_64' || chip === null) && (
               <Button className="w-full" onClick={() => openUrl(dl.mac_x86_64_pkg!)}>
                 下载 Connector 安装包（Intel）
               </Button>
@@ -206,20 +212,18 @@ export function InstallPage() {
               高级选项（命令行安装）
             </summary>
             <div className="mt-3 space-y-2">
-              <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-xs">
-                <span className="flex-1 select-all break-all">{OSS_INSTALL_CMD}</span>
-                <Button size="sm" variant="ghost" className="h-6 shrink-0 px-2 text-xs"
-                  onClick={() => copyText(OSS_INSTALL_CMD, '已复制，粘贴到终端回车即可')}>
-                  复制
-                </Button>
-              </div>
-              {dl?.mac_arm64 && chip === 'arm64' && (
+              <CmdBlock
+                cmd={OSS_INSTALL_CMD}
+                successMsg="已复制，粘贴到终端回车即可"
+                onCopy={copyText}
+              />
+              {dl?.mac_arm64 && (chip === 'arm64' || chip === null) && (
                 <Button variant="outline" size="sm" className="w-full text-xs"
                   onClick={() => openUrl(dl.mac_arm64!)}>
                   下载 .tar.gz（Apple 芯片）
                 </Button>
               )}
-              {dl?.mac_x86_64 && chip === 'x86_64' && (
+              {dl?.mac_x86_64 && (chip === 'x86_64' || chip === null) && (
                 <Button variant="outline" size="sm" className="w-full text-xs"
                   onClick={() => openUrl(dl.mac_x86_64!)}>
                   下载 .tar.gz（Intel）

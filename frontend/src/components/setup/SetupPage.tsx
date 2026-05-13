@@ -20,8 +20,7 @@ const schema = z.object({
     .startsWith('sk-', { message: 'Key 应以 sk- 开头' }),
   tavily: z
     .string()
-    .refine((v) => v === '' || v.startsWith('tvly-'), { message: 'Key 应以 tvly- 开头' })
-    .default(''),
+    .refine((v) => v === '' || v.startsWith('tvly-'), { message: 'Key 应以 tvly- 开头' }),
 })
 
 type FormValues = z.infer<typeof schema>

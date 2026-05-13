@@ -26,10 +26,12 @@ async def connector_install_info():
     if ver:
         pkg = f"{base}/-/packages/generic/chatbot-connector/{ver}/"
         downloads = {
-            "mac_arm64": f"{pkg}chatbot-connector-mac-arm64.tar.gz",
-            "mac_x86_64": f"{pkg}chatbot-connector-mac-x86_64.tar.gz",
-            "linux_x64": f"{pkg}chatbot-connector-linux-x64.tar.gz",
-            "windows_exe": f"{pkg}chatbot-connector-windows.exe",
+            "mac_arm64":      f"{pkg}chatbot-connector-mac-arm64.tar.gz",
+            "mac_x86_64":     f"{pkg}chatbot-connector-mac-x86_64.tar.gz",
+            "mac_arm64_pkg":  f"{pkg}chatbot-connector-mac-arm64.pkg",
+            "mac_x86_64_pkg": f"{pkg}chatbot-connector-mac-x86_64.pkg",
+            "linux_x64":      f"{pkg}chatbot-connector-linux-x64.tar.gz",
+            "windows_exe":    f"{pkg}chatbot-connector-windows.exe",
         }
     install_scripts = {
         "mac": f"{base}/-/raw/main/packaging/mac/install.sh",

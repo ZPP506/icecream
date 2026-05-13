@@ -69,3 +69,24 @@ async def test_install_info_with_version(app, monkeypatch):
     assert data["downloads"] is not None
     assert "mac_arm64" in data["downloads"]
     assert "1.2.3" in data["downloads"]["mac_arm64"]
+
+
+async def test_install_info_pkg_urls(app, monkeypatch):
+    from unittest.mock import MagicMock
+    import src.gateway.routes.connector as conn_mod
+    mock_settings = MagicMock()
+    mock_settings.connector_public_base_url = "https://example.com"
+    mock_settings.connector_package_version = "1.2.3"
+    monkeypatch.setattr(conn_mod, "settings", mock_settings)
+    a, _ = app
+    async with AsyncClient(transport=ASGITransport(app=a), base_url="http://test") as client:
+        resp = await client.get("/connector/install-info")
+    assert resp.status_code == 200
+    data = resp.json()
+    downloads = data["downloads"]
+    assert downloads is not None
+    assert "mac_arm64_pkg" in downloads
+    assert "mac_x86_64_pkg" in downloads
+    pkg_base = "https://example.com/-/packages/generic/chatbot-connector/1.2.3/"
+    assert downloads["mac_arm64_pkg"] == f"{pkg_base}chatbot-connector-mac-arm64.pkg"
+    assert downloads["mac_x86_64_pkg"] == f"{pkg_base}chatbot-connector-mac-x86_64.pkg"

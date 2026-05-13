@@ -47,7 +47,7 @@ build-linux:
 
 # Mac build — requires a macOS runner (tag: macos)
 # To enable: register a macOS GitLab Runner and set tag "macos"
-.build-mac:
+build-mac:
   stage: build
   tags:
     - macos
@@ -68,7 +68,7 @@ build-linux:
         --hidden-import uvicorn.lifespan.on
         --hidden-import uvicorn.protocols.http.auto
         main.py
-    - bash packaging/mac/package.sh
+    - CONNECTOR_VERSION="${CI_COMMIT_TAG}" bash packaging/mac/package.sh
     - ARCH=$(uname -m)
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
@@ -78,6 +78,10 @@ build-linux:
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
            --upload-file dist/chatbot-connector-mac-${ARCH}.tar.gz \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-${ARCH}.tar.gz"
+    - |
+      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+           --upload-file dist/chatbot-connector-mac-${ARCH}.pkg \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-${ARCH}.pkg"
 
 # Create GitLab Release with asset links
 release:
@@ -87,6 +91,7 @@ release:
     - if: $CI_COMMIT_TAG
   needs:
     - build-linux
+    - build-mac
   script:
     - echo "Creating release ${CI_COMMIT_TAG}"
   release:
@@ -103,8 +108,9 @@ release:
       ```
 
       **Mac**
+      下载 .pkg 安装包双击安装，或运行：
       ```bash
-      curl -fsSL ${CI_PROJECT_URL}/-/raw/main/packaging/mac/install.sh | sh
+      curl -fsSL ${CI_PROJECT_URL}/-/raw/main/packaging/mac/install-oss.sh | sh
       ```
     assets:
       links:
@@ -125,6 +131,12 @@ release:
           link_type: package
         - name: "chatbot-connector-mac-x86_64.tar.gz (Intel 芯片)"
           url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-x86_64.tar.gz"
+          link_type: package
+        - name: "chatbot-connector-mac-arm64.pkg (Apple M 芯片，推荐)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-arm64.pkg"
+          link_type: package
+        - name: "chatbot-connector-mac-x86_64.pkg (Intel 芯片，推荐)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-x86_64.pkg"
           link_type: package
         - name: "Install Guide"
           url: "${CI_PROJECT_URL}/-/releases"

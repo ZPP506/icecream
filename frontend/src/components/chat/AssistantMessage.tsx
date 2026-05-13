@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import { Check, Copy } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 function CopyablePreBlock({ children, ...props }: React.HTMLAttributes<HTMLPreElement>) {
   const ref = useRef<HTMLPreElement>(null)
@@ -21,12 +22,14 @@ function CopyablePreBlock({ children, ...props }: React.HTMLAttributes<HTMLPreEl
       <pre ref={ref} {...props}>
         {children}
       </pre>
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={handleCopy}
-        className="absolute right-2 top-2 rounded bg-muted/80 p-1 opacity-0 transition-all hover:bg-muted group-hover:opacity-100"
+        className="absolute right-2 top-2 h-6 w-6 opacity-0 transition-all group-hover:opacity-100"
       >
         {copied ? <Check size={12} /> : <Copy size={12} />}
-      </button>
+      </Button>
     </div>
   )
 }
@@ -44,7 +47,9 @@ export function AssistantMessage({ content, streaming = false }: Props) {
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
-            components={{ pre: CopyablePreBlock as React.ComponentType<React.HTMLAttributes<HTMLPreElement>> }}
+            components={{
+              pre: CopyablePreBlock as React.ComponentType<React.HTMLAttributes<HTMLPreElement>>,
+            }}
           >
             {content}
           </ReactMarkdown>

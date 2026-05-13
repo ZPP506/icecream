@@ -24,9 +24,11 @@ LAUNCHER_ABS="$BIN_DIR/$APP_NAME"
 mkdir -p "$INSTALL_DIR"
 cp -R "$PAYLOAD_DIR/" "$INSTALL_DIR/"
 chown -R "$CURRENT_USER" "$INSTALL_DIR"
+xattr -dr com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
 
 # 2. 创建 wrapper 启动脚本
 mkdir -p "$BIN_DIR"
+chown "$CURRENT_USER" "$BIN_DIR"
 cat > "$LAUNCHER_ABS" <<'EOF'
 #!/usr/bin/env bash
 INSTALL_DIR="$HOME/.local/share/chatbot-connector"
@@ -67,7 +69,9 @@ chown "$CURRENT_USER" "$PLIST"
 
 # 4. 注册并启动 LaunchAgent（以用户身份）
 sudo -u "$CURRENT_USER" launchctl bootout "gui/${UID_NUM}/${LAUNCH_LABEL}" 2>/dev/null || true
-sudo -u "$CURRENT_USER" launchctl bootstrap "gui/${UID_NUM}" "$PLIST" 2>/dev/null || true
+if ! sudo -u "$CURRENT_USER" launchctl bootstrap "gui/${UID_NUM}" "$PLIST" 2>/dev/null; then
+    echo "Warning: launchctl bootstrap failed; service will start on next login" >&2
+fi
 
 # 5. 清理 payload（只是传输媒介）
 rm -rf "$PAYLOAD_DIR"

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_NAME="chatbot-connector"
+LAUNCH_LABEL="com.chatbotagent.connector"
+PAYLOAD_DIR="/usr/local/share/$APP_NAME"
+
+# pkg postinstall 以 root 运行，需要检测真实登录用户
+CURRENT_USER=$(stat -f '%Su' /dev/console 2>/dev/null || echo "")
+if [ -z "$CURRENT_USER" ] || [ "$CURRENT_USER" = "root" ]; then
+    echo "Warning: could not detect logged-in user, skipping LaunchAgent setup" >&2
+    exit 0
+fi
+
+USER_HOME=$(eval echo ~"$CURRENT_USER")
+UID_NUM=$(id -u "$CURRENT_USER")
+
+INSTALL_DIR="$USER_HOME/.local/share/$APP_NAME"
+BIN_DIR="$USER_HOME/.local/bin"
+PLIST="$USER_HOME/Library/LaunchAgents/${LAUNCH_LABEL}.plist"
+LAUNCHER_ABS="$BIN_DIR/$APP_NAME"
+
+# 1. 复制 binary 到用户目录
+mkdir -p "$INSTALL_DIR"
+cp -R "$PAYLOAD_DIR/" "$INSTALL_DIR/"
+chown -R "$CURRENT_USER" "$INSTALL_DIR"
+
+# 2. 创建 wrapper 启动脚本
+mkdir -p "$BIN_DIR"
+cat > "$LAUNCHER_ABS" <<'EOF'
+#!/usr/bin/env bash
+INSTALL_DIR="$HOME/.local/share/chatbot-connector"
+cd "$INSTALL_DIR"
+exec "$INSTALL_DIR/chatbot-connector" "$@"
+EOF
+chmod +x "$LAUNCHER_ABS"
+chown "$CURRENT_USER" "$LAUNCHER_ABS"
+
+# 3. 写入 LaunchAgent plist
+mkdir -p "$USER_HOME/Library/LaunchAgents"
+mkdir -p "$INSTALL_DIR/logs"
+chown -R "$CURRENT_USER" "$INSTALL_DIR/logs"
+
+cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${LAUNCH_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${LAUNCHER_ABS}</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>${INSTALL_DIR}/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>${INSTALL_DIR}/logs/launchd.err.log</string>
+</dict>
+</plist>
+EOF
+chown "$CURRENT_USER" "$PLIST"
+
+# 4. 注册并启动 LaunchAgent（以用户身份）
+sudo -u "$CURRENT_USER" launchctl bootout "gui/${UID_NUM}/${LAUNCH_LABEL}" 2>/dev/null || true
+sudo -u "$CURRENT_USER" launchctl bootstrap "gui/${UID_NUM}" "$PLIST" 2>/dev/null || true
+
+# 5. 清理 payload（只是传输媒介）
+rm -rf "$PAYLOAD_DIR"
+
+echo "chatbot-connector installed and started for user: $CURRENT_USER"

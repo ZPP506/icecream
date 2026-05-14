@@ -13,7 +13,8 @@ class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
     status: Literal["running", "done", "error"]
     error: str | None
-    task_state: NotRequired[dict]  # 任务过程中积累的结构化知识摘要
+    task_state: NotRequired[dict]
+    plan: NotRequired[str]
 
 
 @dataclass

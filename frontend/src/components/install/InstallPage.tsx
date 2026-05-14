@@ -156,10 +156,11 @@ export function InstallPage() {
   async function handleUninstall() {
     setMgmtLoading('uninstall')
     const ok = await runOnMac(
-      'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" ; ' +
+      'launchctl bootout "gui/$(id -u)/com.chatbotagent.connector" 2>/dev/null ; ' +
+        'pkill -f "icecream" 2>/dev/null ; ' +
         'rm -f ~/Library/LaunchAgents/com.chatbotagent.connector.plist ; ' +
         'rm -f ~/.local/bin/icecream ; ' +
-        'rm -rf ~/.local/share/icecream',
+        'rm -rf ~/.local/share/icecream.app ~/.local/share/icecream',
     )
     setMgmtLoading(null)
     ok ? toast.success('卸载完成，雪糕已从你的电脑移除') : toast.error('卸载失败，请稍后重试')

@@ -45,7 +45,7 @@ class AgentRunner:
         run_id: str,
         session_id: str,
         message: str,
-        model: str = "deepseek-chat",
+        model: str = "deepseek-v4-pro",
     ) -> None:
         await self._queue.put((run_id, session_id, message, model))
 

@@ -63,6 +63,20 @@ async def run_shell(command: str, timeout: int = 60, cwd: str = "") -> str:
 
 
 @tool
+async def list_secrets() -> str:
+    """列出用户在本机配置的所有密钥/账号名称和描述（不含实际值），返回 JSON 数组。
+    执行任何需要第三方服务凭据的任务前先调用，了解用户配置了哪些可用密钥。"""
+    return await _invoke("list_secrets", {})
+
+
+@tool
+async def get_secret(name: str) -> str:
+    """获取指定名称的密钥值（API Key、Token、密码等）。
+    仅在确定需要使用该凭据执行任务时调用。"""
+    return await _invoke("get_secret", {"name": name})
+
+
+@tool
 async def create_reminder(message: str, when_iso: str) -> str:
     """Create a local reminder through Local Connector."""
     return await _invoke("create_reminder", {"message": message, "when_iso": when_iso})
@@ -88,4 +102,6 @@ TOOLS = [
     create_reminder,
     list_reminders,
     delete_reminder,
+    list_secrets,
+    get_secret,
 ]

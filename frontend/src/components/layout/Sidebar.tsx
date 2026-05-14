@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  KeyRound,
   Moon,
   PlusCircle,
   Sun,
@@ -307,6 +308,23 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse }: Sid
             <Tooltip>
               <TooltipTrigger asChild>
                 <NavLink
+                  to="/secrets"
+                  className={({ isActive }) =>
+                    cn(
+                      'flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                      isActive && 'bg-accent text-accent-foreground',
+                    )
+                  }
+                  onClick={onNavigate}
+                >
+                  <KeyRound size={15} strokeWidth={1.8} />
+                </NavLink>
+              </TooltipTrigger>
+              <TooltipContent side="right">密钥管理</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <NavLink
                   to="/skills"
                   className={({ isActive }) =>
                     cn(
@@ -345,6 +363,10 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse }: Sid
           </>
         ) : (
           <>
+            <NavLink to="/secrets" className={navLinkClass} onClick={onNavigate}>
+              <KeyRound size={15} strokeWidth={1.8} className="shrink-0" />
+              <span className="truncate">密钥管理</span>
+            </NavLink>
             <NavLink to="/skills" className={navLinkClass} onClick={onNavigate}>
               <Wrench size={15} strokeWidth={1.8} className="shrink-0" />
               <span className="truncate">Skills</span>

@@ -6,6 +6,7 @@ from src.config import settings
 
 from skills.file_ops.skill import list_dir, read_file, write_file
 from skills.reminders.skill import create_reminder, delete_reminder, list_reminders
+from skills.secrets.skill import delete_secret, get_secret, list_secrets, set_secret
 from skills.shell.skill import run_shell
 
 
@@ -21,6 +22,10 @@ class ConnectorExecutor:
             "create_reminder": self._create_reminder,
             "list_reminders": self._list_reminders,
             "delete_reminder": self._delete_reminder,
+            "list_secrets": self._list_secrets,
+            "get_secret": self._get_secret,
+            "set_secret": self._set_secret,
+            "delete_secret": self._delete_secret,
         }
 
     def execute(self, tool_name: str, arguments: dict) -> dict:
@@ -73,3 +78,19 @@ class ConnectorExecutor:
 
     def _delete_reminder(self, arguments: dict) -> str:
         return delete_reminder.invoke({"reminder_id": arguments["reminder_id"]})
+
+    def _list_secrets(self, arguments: dict) -> str:
+        return list_secrets.invoke({})
+
+    def _get_secret(self, arguments: dict) -> str:
+        return get_secret.invoke({"name": arguments["name"]})
+
+    def _set_secret(self, arguments: dict) -> str:
+        return set_secret.invoke({
+            "name": arguments["name"],
+            "value": arguments["value"],
+            "description": arguments.get("description", ""),
+        })
+
+    def _delete_secret(self, arguments: dict) -> str:
+        return delete_secret.invoke({"name": arguments["name"]})

@@ -6,6 +6,7 @@ import { ChatPage } from '@/components/chat/ChatPage'
 import { SkillsPage } from '@/components/skills/SkillsPage'
 import { SetupPage } from '@/components/setup/SetupPage'
 import { InstallPage } from '@/components/install/InstallPage'
+import { SecretsPage } from '@/components/settings/SecretsPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route index element={<ChatPage />} />
           <Route path="skills" element={<SkillsPage />} />
           <Route path="install" element={<InstallPage />} />
+          <Route path="secrets" element={<SecretsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

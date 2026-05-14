@@ -35,7 +35,7 @@ class BrowserRelay:
         session_id: str,
         tool_name: str,
         arguments: dict,
-        timeout_s: float = 120.0,
+        timeout_s: float = 180.0,
     ) -> dict:
         ws = self._sessions.get(session_id)
         if ws is None:

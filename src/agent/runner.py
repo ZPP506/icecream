@@ -45,7 +45,7 @@ class AgentRunner:
         run_id: str,
         session_id: str,
         message: str,
-        model: str = "deepseek-v4-flash",
+        model: str = "deepseek-chat",
     ) -> None:
         await self._queue.put((run_id, session_id, message, model))
 
@@ -89,7 +89,7 @@ class AgentRunner:
             model=model,
             api_key=settings.deepseek_api_key,
             base_url="https://api.deepseek.com",
-            timeout=60,
+            timeout=120,
             max_retries=2,
         )
         include_proxy = True

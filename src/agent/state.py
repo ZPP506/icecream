@@ -2,7 +2,7 @@ import json
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Annotated, Literal
-from typing_extensions import TypedDict, NotRequired
+from typing_extensions import TypedDict
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 
@@ -13,7 +13,6 @@ class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
     status: Literal["running", "done", "error"]
     error: str | None
-    task_state: NotRequired[dict]  # 任务过程中积累的结构化知识摘要
 
 
 @dataclass

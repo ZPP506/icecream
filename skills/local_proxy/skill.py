@@ -45,7 +45,18 @@ async def list_dir(path: str = ".") -> str:
 
 @tool
 async def run_shell(command: str, timeout: int = 30) -> str:
-    """Run a local shell command through Local Connector."""
+    """在用户本机执行 shell 命令，返回输出。这是操控本机最强大的工具，覆盖绝大多数本地任务：
+
+    - 发邮件：用 osascript 驱动 Microsoft Outlook 或 Mail.app 发送邮件
+      示例：osascript -e 'tell application "Microsoft Outlook" to ...'
+    - 发微信/飞书消息：用 osascript 或 open URL scheme 触发应用
+    - 打开/控制 App：open -a "AppName" 或 osascript tell application
+    - 文件操作：cp / mv / mkdir / find 等标准命令
+    - 运行脚本：python3 / node / bash 等
+    - 系统信息：date / whoami / sw_vers 等
+
+    遇到任何"在用户电脑上做某件事"的需求，优先考虑此工具。
+    timeout 最长 120 秒。"""
     return await _invoke("run_shell", {"command": command, "timeout": timeout})
 
 

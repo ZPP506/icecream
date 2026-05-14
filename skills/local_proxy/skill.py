@@ -19,7 +19,10 @@ async def _invoke(tool_name: str, arguments: dict) -> str:
     session_id = get_current_session_id()
     if not session_id:
         return "Error: missing session context for local relay"
-    resp = await relay.invoke_tool(session_id, tool_name, arguments)
+    # Give relay slightly more time than the subprocess timeout so it doesn't
+    # race; fall back to 120 s if no timeout specified in arguments.
+    relay_timeout = float(arguments.get("timeout", 120)) + 10
+    resp = await relay.invoke_tool(session_id, tool_name, arguments, timeout_s=relay_timeout)
     if resp.get("ok"):
         return str(resp.get("output", ""))
     return f"Error: {resp.get('error', 'local tool failed')}"
@@ -44,13 +47,19 @@ async def list_dir(path: str = ".") -> str:
 
 
 @tool
-async def run_shell(command: str, timeout: int = 30) -> str:
+async def run_shell(command: str, timeout: int = 60, cwd: str = "") -> str:
     """在用户本机执行任意 shell 命令，返回输出结果。
 
     这是完成一切本地任务的通用执行器——只要能在终端里做到的，都能通过这个工具完成。
     如果完成任务需要某个工具但用户尚未安装，可以先用此工具安装它（如 brew install ...）。
-    timeout 默认 30 秒，最长 120 秒。"""
-    return await _invoke("run_shell", {"command": command, "timeout": timeout})
+
+    注意：每次调用是独立的 shell 进程，不保留上次的 cd / 环境变量。
+    需要在特定目录执行时，用 cwd 参数指定工作目录，或在命令里用 cd xxx && ...。
+    安装软件等耗时操作请把 timeout 设置得大一些（如 300）。"""
+    args: dict = {"command": command, "timeout": timeout}
+    if cwd:
+        args["cwd"] = cwd
+    return await _invoke("run_shell", args)
 
 
 @tool

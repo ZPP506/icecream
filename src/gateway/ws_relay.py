@@ -15,14 +15,18 @@ async def _collect_env(relay, session_id: str) -> None:
     try:
         await asyncio.sleep(0.8)  # let browser finish setting up connector forwarding
         script = (
-            "echo '=== system ==='; uname -a; sw_vers 2>/dev/null || (cat /etc/os-release 2>/dev/null | head -6); "
-            "echo '=== shell ==='; echo \"SHELL=$SHELL  HOME=$HOME\"; "
-            "echo '=== tools ==='; for t in git python3 python node npm brew docker kubectl ffmpeg curl wget; do which \"$t\" 2>/dev/null && echo \"$t OK\"; done; "
-            "echo '=== apps ==='; ls /Applications 2>/dev/null | grep '\\.app$' | head -40; "
-            "echo '=== configs ==='; ls ~/.gitconfig ~/.zshrc ~/.bashrc ~/.ssh/config 2>/dev/null | xargs ls -la 2>/dev/null"
+            "echo '=== system ==='; uname -a; sw_vers 2>/dev/null || cat /etc/os-release 2>/dev/null | head -6; "
+            "echo '=== shell ==='; echo \"SHELL=$SHELL  HOME=$HOME  PATH=$PATH\"; "
+            "echo '=== cli tools ==='; for t in git python3 python node npm npx yarn brew docker kubectl ffmpeg curl wget jq fzf rg fd tmux vim nvim code; do which \"$t\" 2>/dev/null && echo \"$t OK\"; done; "
+            "echo '=== brew formulas ==='; brew list 2>/dev/null | tr '\\n' ' '; echo; "
+            "echo '=== brew casks ==='; brew list --cask 2>/dev/null | tr '\\n' ' '; echo; "
+            "echo '=== apps /Applications ==='; ls /Applications 2>/dev/null | grep '\\.app$'; "
+            "echo '=== apps ~/Applications ==='; ls ~/Applications 2>/dev/null | grep '\\.app$'; "
+            "echo '=== node global ==='; npm list -g --depth=0 2>/dev/null | tail -n +2 | head -30; "
+            "echo '=== configs ==='; for f in ~/.gitconfig ~/.zshrc ~/.bashrc ~/.ssh/config; do [ -f \"$f\" ] && echo \"$f exists\"; done"
         )
         result = await relay.invoke_tool(
-            session_id, "run_shell", {"command": script, "timeout": 20}
+            session_id, "run_shell", {"command": script, "timeout": 40}
         )
         if result.get("ok"):
             relay.set_env(session_id, {"raw": result.get("output", "")})

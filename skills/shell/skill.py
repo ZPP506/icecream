@@ -9,7 +9,7 @@ SKILL_META = SkillMeta(
 )
 
 @tool
-def run_shell(command: str, timeout: int = 30) -> str:
+def run_shell(command: str, timeout: int = 60, cwd: str = "") -> str:
     """Run a shell command and return its output."""
     try:
         result = subprocess.run(
@@ -18,9 +18,12 @@ def run_shell(command: str, timeout: int = 30) -> str:
             capture_output=True,
             text=True,
             timeout=timeout,
+            cwd=cwd or None,
         )
         output = result.stdout + result.stderr
-        return output[:4000] if len(output) > 4000 else output or "(no output)"
+        if len(output) > 20000:
+            output = output[:20000] + f"\n... (truncated, total {len(output)} chars)"
+        return output or "(no output)"
     except subprocess.TimeoutExpired:
         return f"Error: command timed out after {timeout}s"
     except Exception as exc:

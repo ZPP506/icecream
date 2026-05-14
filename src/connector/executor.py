@@ -59,7 +59,8 @@ class ConnectorExecutor:
 
     def _run_shell(self, arguments: dict) -> str:
         timeout = int(arguments.get("timeout", settings.shell_timeout_seconds))
-        return run_shell.invoke({"command": arguments["command"], "timeout": timeout})
+        cwd = arguments.get("cwd", "")
+        return run_shell.invoke({"command": arguments["command"], "timeout": timeout, "cwd": cwd})
 
     def _create_reminder(self, arguments: dict) -> str:
         return create_reminder.invoke(

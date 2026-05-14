@@ -39,4 +39,42 @@ def check_local_environment() -> str:
     return raw
 
 
-TOOLS = [check_local_environment]
+@tool
+async def refresh_local_environment() -> str:
+    """重新探测用户电脑的本地环境信息并更新缓存。
+
+    当用户刚安装了新工具/App、或怀疑环境信息已过时时调用。
+    探测完成后自动更新缓存，后续 check_local_environment 将返回最新结果。
+    """
+    from src.agent.run_context import get_current_session_id
+    from src.gateway.browser_relay import get_browser_relay
+
+    session_id = get_current_session_id()
+    relay = get_browser_relay()
+
+    if not relay or not session_id:
+        return "本地环境刷新不可用（未连接本地服务）"
+
+    script = (
+        "echo '=== system ==='; uname -a; sw_vers 2>/dev/null || cat /etc/os-release 2>/dev/null | head -6; "
+        "echo '=== shell ==='; echo \"SHELL=$SHELL  HOME=$HOME  PATH=$PATH\"; "
+        "echo '=== cli tools ==='; for t in git python3 python node npm npx yarn brew docker kubectl ffmpeg curl wget jq fzf rg fd tmux vim nvim code; do which \"$t\" 2>/dev/null && echo \"$t OK\"; done; "
+        "echo '=== brew formulas ==='; brew list 2>/dev/null | tr '\\n' ' '; echo; "
+        "echo '=== brew casks ==='; brew list --cask 2>/dev/null | tr '\\n' ' '; echo; "
+        "echo '=== apps /Applications ==='; ls /Applications 2>/dev/null | grep '\\.app$'; "
+        "echo '=== apps ~/Applications ==='; ls ~/Applications 2>/dev/null | grep '\\.app$'; "
+        "echo '=== node global ==='; npm list -g --depth=0 2>/dev/null | tail -n +2 | head -30; "
+        "echo '=== configs ==='; for f in ~/.gitconfig ~/.zshrc ~/.bashrc ~/.ssh/config; do [ -f \"$f\" ] && echo \"$f exists\"; done"
+    )
+
+    result = await relay.invoke_tool(session_id, "run_shell", {"command": script, "timeout": 40}, timeout_s=55)
+    if result.get("ok"):
+        relay.set_env(session_id, {"raw": result.get("output", "")})
+        return "本地环境已重新探测并更新缓存。\n\n" + result.get("output", "")
+    else:
+        error = result.get("error", "未知错误")
+        relay.set_env(session_id, {"raw": "", "error": error})
+        return f"探测失败：{error}"
+
+
+TOOLS = [check_local_environment, refresh_local_environment]

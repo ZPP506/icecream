@@ -73,6 +73,15 @@ class BrowserRelay:
     def is_connected(self, session_id: str) -> bool:
         return session_id in self._sessions
 
+    def has_local_connector(self, session_id: str) -> bool:
+        """Return True only when the local connector was confirmed reachable for this session."""
+        if session_id not in self._sessions:
+            return False
+        env = self._env_cache.get(session_id)
+        if env is None:
+            return False
+        return bool(env.get("raw")) and "error" not in env
+
 
 _relay: BrowserRelay | None = None
 

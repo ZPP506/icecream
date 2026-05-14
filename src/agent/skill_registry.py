@@ -24,6 +24,7 @@ class _SkillEntry:
     meta: SkillMeta
     tools: list[BaseTool]
     enabled: bool = True
+    is_proxy: bool = False
 
 
 class SkillRegistry:
@@ -53,7 +54,7 @@ class SkillRegistry:
                         description=f"Proxied local tool: {tool.name}",
                         version=entry.meta.version,
                     )
-                    self._entries[tool.name] = _SkillEntry(meta=tool_meta, tools=[tool], enabled=True)
+                    self._entries[tool.name] = _SkillEntry(meta=tool_meta, tools=[tool], enabled=True, is_proxy=True)
 
     def _load_skill(self, skill_dir: Path) -> None:
         name = skill_dir.name
@@ -99,10 +100,12 @@ class SkillRegistry:
             sys.modules.pop(f"skills.{skill_name}", None)
             self._load_skill(skill_dir)
 
-    def get_tools(self, enabled_only: bool = True) -> list[BaseTool]:
+    def get_tools(self, enabled_only: bool = True, include_proxy: bool = True) -> list[BaseTool]:
         result = []
         for entry in self._entries.values():
             if enabled_only and not entry.enabled:
+                continue
+            if not include_proxy and entry.is_proxy:
                 continue
             result.extend(entry.tools)
         return result

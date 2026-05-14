@@ -10,6 +10,7 @@ from src.agent.skill_registry import SkillRegistry
 from src.agent.state import AgentEvent
 from src.channels.router import ChannelRouter
 from src.config import settings
+from src.gateway.browser_relay import get_browser_relay
 from src.store.session_store import SessionStore
 
 logger = logging.getLogger(__name__)
@@ -91,7 +92,11 @@ class AgentRunner:
             timeout=60,
             max_retries=2,
         )
-        tools = self._registry.get_tools()
+        include_proxy = True
+        if settings.backend_mode == "cloud":
+            relay = get_browser_relay()
+            include_proxy = relay is not None and relay.has_local_connector(session_id)
+        tools = self._registry.get_tools(include_proxy=include_proxy)
         graph = build_graph(llm=llm, tools=tools)
 
         state = {

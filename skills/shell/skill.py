@@ -4,12 +4,12 @@ from src.agent.skill_registry import SkillMeta
 
 SKILL_META = SkillMeta(
     name="shell",
-    description="Run shell commands with a 120-second timeout",
+    description="Run shell commands with a 30-second timeout",
     version="1.0.0",
 )
 
 @tool
-def run_shell(command: str, timeout: int = 120, cwd: str = "") -> str:
+def run_shell(command: str, timeout: int = 60, cwd: str = "") -> str:
     """Run a shell command and return its output."""
     try:
         result = subprocess.run(

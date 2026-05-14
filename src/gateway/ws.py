@@ -26,7 +26,7 @@ async def websocket_handler(websocket: WebSocket, session_id: str) -> None:
 
             try:
                 while True:
-                    event = await asyncio.wait_for(q.get(), timeout=1200)
+                    event = await asyncio.wait_for(q.get(), timeout=600)
                     await websocket.send_text(event.to_sse().strip())
                     if event.type in ("done", "error"):
                         break

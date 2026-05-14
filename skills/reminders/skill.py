@@ -134,7 +134,7 @@ def delete_reminder(reminder_id: str) -> str:
     if target["scheduler"] == "at" and target.get("at_job_id") is not None:
         subprocess.run(
             ["atrm", str(target["at_job_id"])],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, timeout=10,
         )
     elif target["scheduler"] == "cron":
         script_path = _INDEX_PATH.parent / f"{reminder_id}.sh"

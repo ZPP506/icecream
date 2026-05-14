@@ -15,7 +15,7 @@ SKILL_META = SkillMeta(
 
 
 def _resolve(path: str) -> Path | None:
-    p = Path(path).expanduser()
+    p = Path(path)
     if p.is_absolute():
         return p
     workspace = settings.workspace_path.resolve()
@@ -32,7 +32,7 @@ def _llm() -> ChatOpenAI:
         model="deepseek-chat",
         api_key=settings.deepseek_api_key,
         base_url="https://api.deepseek.com",
-        timeout=180,
+        timeout=120,
         max_retries=2,
     )
 
@@ -85,7 +85,7 @@ def outline_speech(
         return "Error: output path not allowed (must be inside workspace)"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
-    return f"已保存至：{out}\n\n{content}"
+    return save_path
 
 
 @tool
@@ -134,7 +134,7 @@ def write_speech(
         return "Error: output path not allowed (must be inside workspace)"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
-    return f"已保存至：{out}\n\n{content}"
+    return output_path
 
 
 @tool
@@ -175,7 +175,7 @@ def revise_section(
         return "Error: output path not allowed (must be inside workspace)"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
-    return f"已保存至：{out}\n\n{content}"
+    return save_path
 
 
 TOOLS = [outline_speech, write_speech, revise_section]

@@ -23,10 +23,10 @@ class Settings(BaseSettings):
     database_url: str = "data/agent.db"
     skills_dir: str = str(_BUNDLE / "skills") if _BUNDLE else "skills"
     workspace_dir: str = "workspace"
-    agent_timeout_seconds: int = 1200
+    agent_timeout_seconds: int = 600
     log_level: str = "INFO"
     backend_mode: Literal["local", "cloud"] = "local"
-    shell_timeout_seconds: int = 120
+    shell_timeout_seconds: int = 30
     connector_public_base_url: str = "https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent"
     connector_package_version: str = ""
     connector_oss_base_url: str = ""  # 若设置，.pkg 和 .tar.gz 从 OSS 直接下载
@@ -44,6 +44,6 @@ class Settings(BaseSettings):
         return Path(self.database_url)
 
 
-LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell", "reminders", "secrets", "speech_writer", "doc_parser"})
+LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell", "reminders", "secrets"})
 
 settings = Settings()

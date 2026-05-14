@@ -67,7 +67,7 @@ async def refresh_local_environment() -> str:
         "echo '=== configs ==='; for f in ~/.gitconfig ~/.zshrc ~/.bashrc ~/.ssh/config; do [ -f \"$f\" ] && echo \"$f exists\"; done"
     )
 
-    result = await relay.invoke_tool(session_id, "run_shell", {"command": script, "timeout": 60}, timeout_s=75)
+    result = await relay.invoke_tool(session_id, "run_shell", {"command": script, "timeout": 40}, timeout_s=55)
     if result.get("ok"):
         relay.set_env(session_id, {"raw": result.get("output", "")})
         return "本地环境已重新探测并更新缓存。\n\n" + result.get("output", "")

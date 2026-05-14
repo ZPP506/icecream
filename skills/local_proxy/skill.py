@@ -47,7 +47,7 @@ async def list_dir(path: str = ".") -> str:
 
 
 @tool
-async def run_shell(command: str, timeout: int = 120, cwd: str = "") -> str:
+async def run_shell(command: str, timeout: int = 60, cwd: str = "") -> str:
     """在用户本机执行任意 shell 命令，返回输出结果。
 
     这是完成一切本地任务的通用执行器——只要能在终端里做到的，都能通过这个工具完成。

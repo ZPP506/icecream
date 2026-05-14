@@ -18,7 +18,7 @@ _CONVERTER = MarkItDown()
 
 
 def _resolve(path: str) -> Path | None:
-    p = Path(path).expanduser()
+    p = Path(path)
     if p.is_absolute():
         return p
     workspace = settings.workspace_path.resolve()

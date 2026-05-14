@@ -14,7 +14,7 @@ def web_fetch(url: str) -> str:
     import httpx
     from bs4 import BeautifulSoup
     try:
-        resp = httpx.get(url, follow_redirects=True, timeout=30)
+        resp = httpx.get(url, follow_redirects=True, timeout=15)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header"]):

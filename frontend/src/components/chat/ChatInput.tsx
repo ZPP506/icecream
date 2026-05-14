@@ -1,4 +1,4 @@
-import { useRef, type DragEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type DragEvent, type KeyboardEvent } from 'react'
 import { ArrowUp, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -37,6 +37,15 @@ function autoResize(el: HTMLTextAreaElement) {
 export function ChatInput({ onSend, disabled, defaultValue, onDefaultValueConsumed }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null)
   const imeComposingRef = useRef(false)
+  const prevDisabled = useRef(disabled)
+
+  // Auto-focus when AI finishes replying (disabled: true → false)
+  useEffect(() => {
+    if (prevDisabled.current && !disabled) {
+      ref.current?.focus()
+    }
+    prevDisabled.current = disabled
+  }, [disabled])
 
   // Fill textarea with suggestion text
   if (defaultValue && ref.current && ref.current.value !== defaultValue) {

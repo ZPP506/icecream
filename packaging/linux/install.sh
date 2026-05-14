@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="chatbot-connector"
+APP_NAME="icecream"
 INSTALL_DIR="$HOME/.local/share/$APP_NAME"
 BIN_DIR="$HOME/.local/bin"
 GITLAB_PROJECT_URL="https://gitlab.sh.sensetime.com/frontendhub/chatbot-agent"
@@ -24,14 +24,14 @@ rm "/tmp/$TARBALL"
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/$APP_NAME" <<'EOF'
 #!/usr/bin/env bash
-INSTALL_DIR="$HOME/.local/share/chatbot-connector"
+INSTALL_DIR="$HOME/.local/share/icecream"
 cd "$INSTALL_DIR"
-exec "$INSTALL_DIR/chatbot-connector" "$@"
+exec "$INSTALL_DIR/icecream" "$@"
 EOF
 chmod +x "$BIN_DIR/$APP_NAME"
 
 SYSTEMD_DIR="$HOME/.config/systemd/user"
-UNIT_PATH="$SYSTEMD_DIR/chatbot-connector.service"
+UNIT_PATH="$SYSTEMD_DIR/icecream.service"
 
 if command -v systemctl >/dev/null 2>&1; then
   mkdir -p "$SYSTEMD_DIR"
@@ -52,17 +52,17 @@ RestartSec=5
 WantedBy=default.target
 EOF
   systemctl --user daemon-reload
-  systemctl --user enable --now chatbot-connector.service 2>/dev/null || {
-    echo "Note: could not start user service (log in with lingering or run: systemctl --user start chatbot-connector.service)" >&2
+  systemctl --user enable --now icecream.service 2>/dev/null || {
+    echo "Note: could not start user service (log in with lingering or run: systemctl --user start icecream.service)" >&2
   }
   echo ""
-  echo "User systemd service enabled: chatbot-connector.service"
-  echo "Status: systemctl --user status chatbot-connector.service"
-  echo "Stop: systemctl --user stop chatbot-connector.service"
-  echo "Disable: systemctl --user disable chatbot-connector.service"
+  echo "User systemd service enabled: icecream.service"
+  echo "Status: systemctl --user status icecream.service"
+  echo "Stop: systemctl --user stop icecream.service"
+  echo "Disable: systemctl --user disable icecream.service"
 else
   echo ""
-  echo "Note: systemctl not found; start manually: chatbot-connector"
+  echo "Note: systemctl not found; start manually: icecream"
 fi
 
 echo ""

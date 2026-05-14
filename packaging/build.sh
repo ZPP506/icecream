@@ -49,7 +49,12 @@ if [[ "$PLATFORM" == "darwin" || "$PLATFORM" == "mac" ]]; then
   rm -rf "$APP_BUNDLE"
   mkdir -p "$APP_BUNDLE/Contents/MacOS"
   cp -R "$DIST/icecream/." "$APP_BUNDLE/Contents/MacOS/"
+  # PyInstaller in .app-bundle mode sets sys.prefix to Contents/Frameworks; symlink it to _internal
+  # so base_library.zip, libpython, and lib-dynload are all found there automatically.
+  ln -sfn "MacOS/_internal" "$APP_BUNDLE/Contents/Frameworks"
   cp "$ROOT/packaging/mac/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
+  # dist-info dirs are pip metadata, not needed at runtime; codesign rejects them as invalid bundles
+  find "$APP_BUNDLE" -name "*.dist-info" -type d -exec rm -rf {} + 2>/dev/null || true
   codesign --force --deep --sign - "$APP_BUNDLE"
   echo "Wrapped: $APP_BUNDLE"
 fi

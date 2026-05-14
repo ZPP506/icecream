@@ -2,7 +2,7 @@ import path from 'path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+export default defineConfig(() => ({
   plugins: [react()],
   base: '/',
   resolve: {
@@ -24,4 +24,4 @@ export default defineConfig({
       '/connector': 'http://localhost:8000',
     },
   },
-})
+}))

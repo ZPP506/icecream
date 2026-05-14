@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, ExternalLink, Loader2, MonitorDown, RotateCcw, Square } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Loader2,
+  MonitorDown,
+  RotateCcw,
+  Square,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -170,32 +178,73 @@ export function InstallPage() {
   if (detected) {
     return (
       <div className="h-full overflow-y-auto overscroll-contain">
-        <div className="mx-auto max-w-lg space-y-4 p-8 pb-16">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900 dark:bg-emerald-950/30">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15">
-                <Check size={20} className="text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />
+        <div className="mx-auto max-w-lg px-6 py-10 pb-20 sm:px-8">
+          <div
+            className={cn(
+              'relative overflow-hidden rounded-3xl border p-8',
+              'border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-background to-teal-50/60',
+              'shadow-sm shadow-emerald-900/[0.04]',
+              'dark:border-emerald-900/45 dark:from-emerald-950/35 dark:via-background dark:to-teal-950/25',
+            )}
+          >
+            <div
+              className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-emerald-400/15 blur-3xl dark:bg-emerald-500/10"
+              aria-hidden
+            />
+            <div className="relative">
+              <div className="mb-6 flex gap-4">
+                <div
+                  className={cn(
+                    'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white',
+                    'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/20',
+                  )}
+                >
+                  <Check size={26} strokeWidth={2.5} />
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                    本机已连接
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    雪糕可以读写文件、执行命令并发送系统提醒。保持连接器在后台运行即可。
+                  </p>
+                  <div
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium',
+                      'border-emerald-200/90 bg-emerald-500/[0.07] text-emerald-900',
+                      'dark:border-emerald-800/70 dark:bg-emerald-500/10 dark:text-emerald-200',
+                    )}
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.25)] dark:shadow-[0_0_0_3px_rgba(16,185,129,0.2)]"
+                      aria-hidden
+                    />
+                    连接器在线
+                  </div>
+                  {info?.connector_package_version ? (
+                    <p className="text-[11px] text-muted-foreground">
+                      安装包版本 {info.connector_package_version}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-              <div>
-                <h2 className="font-semibold text-emerald-800 dark:text-emerald-300">雪糕已连接你的电脑</h2>
-                <p className="text-sm text-emerald-700/70 dark:text-emerald-400/70">服务正在后台运行</p>
-              </div>
+              <Button asChild size="lg" className="w-full gap-2 font-medium shadow-sm">
+                <Link to="/">
+                  进入聊天
+                  <ArrowRight size={17} strokeWidth={2} />
+                </Link>
+              </Button>
             </div>
-            <Button asChild className="w-full">
-              <Link to="/">
-                返回聊天
-                <ExternalLink size={13} className="ml-1.5" />
-              </Link>
-            </Button>
           </div>
 
           {os === 'mac' && (
-            <div className="rounded-2xl border p-5">
-              <h3 className="mb-3 text-sm font-medium text-muted-foreground">管理服务</h3>
-              <div className="flex gap-2">
+            <div className="mt-6 rounded-2xl border bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+              <h3 className="mb-1 text-sm font-semibold">本机服务</h3>
+              <p className="mb-4 text-xs text-muted-foreground">暂停或重启连接器，不影响云端对话记录。</p>
+              <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 gap-1.5"
+                  className="h-10 gap-1.5"
                   disabled={!!mgmtLoading}
                   onClick={handlePause}
                 >
@@ -208,7 +257,7 @@ export function InstallPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="flex-1 gap-1.5"
+                  className="h-10 gap-1.5"
                   disabled={!!mgmtLoading}
                   onClick={handleRestart}
                 >
@@ -224,10 +273,10 @@ export function InstallPage() {
                 <AlertDialogTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="mt-2 w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    className="mt-1 h-9 w-full text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                     disabled={!!mgmtLoading}
                   >
-                    {mgmtLoading === 'uninstall' ? '卸载中…' : '卸载雪糕…'}
+                    {mgmtLoading === 'uninstall' ? '卸载中…' : '从本机卸载…'}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

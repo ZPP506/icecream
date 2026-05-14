@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Session } from '../types'
 import { generateId } from '@/lib/utils'
+import { useChatStore } from '@/stores/chatStore'
 
 interface SessionStore {
   sessions: Session[]
@@ -22,6 +23,7 @@ export const useSessionStore = create<SessionStore>()(
         const id = generateId()
         const session: Session = { id, title: 'New Chat', createdAt: Date.now() }
         set((s) => ({ sessions: [session, ...s.sessions], currentSessionId: id }))
+        useChatStore.getState().setMessages(id, [])
         return id
       },
 

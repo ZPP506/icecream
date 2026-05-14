@@ -10,7 +10,7 @@ export function AppLayout() {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <main className="flex flex-1 flex-col overflow-hidden">
+      <main className="flex flex-1 flex-col overflow-hidden bg-card">
         <header className="flex items-center border-b px-3 py-2 md:hidden">
           <MobileSidebarTrigger />
         </header>

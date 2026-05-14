@@ -87,6 +87,6 @@ async def test_install_info_pkg_urls(app, monkeypatch):
     assert downloads is not None
     assert "mac_arm64_pkg" in downloads
     assert "mac_x86_64_pkg" in downloads
-    pkg_base = "https://example.com/-/packages/generic/chatbot-connector/1.2.3/"
-    assert downloads["mac_arm64_pkg"] == f"{pkg_base}chatbot-connector-mac-arm64.pkg"
-    assert downloads["mac_x86_64_pkg"] == f"{pkg_base}chatbot-connector-mac-x86_64.pkg"
+    pkg_base = "https://example.com/-/packages/generic/icecream/1.2.3/"
+    assert downloads["mac_arm64_pkg"] == f"{pkg_base}icecream-mac-arm64.pkg"
+    assert downloads["mac_x86_64_pkg"] == f"{pkg_base}icecream-mac-x86_64.pkg"

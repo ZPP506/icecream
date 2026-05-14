@@ -116,7 +116,7 @@ export function MessageList({ sessionId, onSuggest }: Props) {
 
   return (
     <ScrollArea className="flex-1">
-      <div className="divide-y divide-border/50">
+      <div className="py-4">
         {messages.map((msg) => {
           if (msg.role === 'user') return <UserMessage key={msg.id} message={msg} />
           if (msg.role === 'error') return <ErrorMessage key={msg.id} message={msg} />

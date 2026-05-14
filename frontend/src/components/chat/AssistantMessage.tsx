@@ -48,7 +48,7 @@ interface Props {
 
 export function AssistantMessage({ content, streaming = false }: Props) {
   return (
-    <div className="px-4 py-5">
+    <div className="px-4 py-3">
       <div className="mx-auto max-w-3xl">
         <div className="mb-2 flex items-center gap-2">
           <img src={logoSrc} alt="" className="h-5 w-5 rounded-full object-cover" />

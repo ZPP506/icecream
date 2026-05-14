@@ -92,9 +92,23 @@ def create_app(
     if frontend.exists():
         app.mount("/ui/assets", StaticFiles(directory=str(frontend / "assets")), name="frontend-assets")
 
+        def _safe_frontend_file(rel_path: str) -> Path | None:
+            if not rel_path or rel_path.endswith("/"):
+                return None
+            try:
+                candidate = (frontend / rel_path).resolve()
+                candidate.relative_to(frontend.resolve())
+            except ValueError:
+                return None
+            return candidate if candidate.is_file() else None
+
         @app.get("/ui")
         @app.get("/ui/{path:path}")
         async def serve_spa(path: str = "") -> FileResponse:
+            if path:
+                file_path = _safe_frontend_file(path)
+                if file_path is not None:
+                    return FileResponse(str(file_path))
             return FileResponse(str(frontend / "index.html"))
 
     return app

@@ -22,7 +22,7 @@ export function ToolCallCard({ toolCall }: { toolCall: ToolCallState }) {
   const isRunning = toolCall.status === 'running'
 
   return (
-    <div className="mx-auto max-w-3xl px-4">
+    <div className="mx-auto max-w-3xl px-4 py-1">
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
           className={cn(

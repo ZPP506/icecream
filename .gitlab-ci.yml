@@ -4,7 +4,7 @@ stages:
 
 variables:
   PACKAGE_NAME: chatbot-agent
-  CONNECTOR_PACKAGE_NAME: chatbot-connector
+  CONNECTOR_PACKAGE_NAME: icecream
 
 # Linux build — runs on every tag push using a Linux runner
 build-linux:
@@ -30,19 +30,19 @@ build-linux:
         --hidden-import uvicorn.protocols.http.auto
         main.py
     - tar -czf chatbot-agent-linux-x64.tar.gz -C dist chatbot-agent
-    - tar -czf chatbot-connector-linux-x64.tar.gz -C dist chatbot-connector
+    - tar -czf icecream-linux-x64.tar.gz -C dist icecream
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
            --upload-file chatbot-agent-linux-x64.tar.gz \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-agent-linux-x64.tar.gz"
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-           --upload-file chatbot-connector-linux-x64.tar.gz \
-           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-linux-x64.tar.gz"
+           --upload-file icecream-linux-x64.tar.gz \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-linux-x64.tar.gz"
   artifacts:
     paths:
       - chatbot-agent-linux-x64.tar.gz
-      - chatbot-connector-linux-x64.tar.gz
+      - icecream-linux-x64.tar.gz
     expire_in: 1 week
 
 # Mac build — requires a macOS runner (tag: macos)
@@ -76,12 +76,12 @@ build-mac:
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-agent-mac-${ARCH}.tar.gz"
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-           --upload-file dist/chatbot-connector-mac-${ARCH}.tar.gz \
-           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-${ARCH}.tar.gz"
+           --upload-file dist/icecream-mac-${ARCH}.tar.gz \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-${ARCH}.tar.gz"
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-           --upload-file dist/chatbot-connector-mac-${ARCH}.pkg \
-           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-${ARCH}.pkg"
+           --upload-file dist/icecream-mac-${ARCH}.pkg \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-${ARCH}.pkg"
 
 # Create GitLab Release with asset links
 release:
@@ -117,8 +117,8 @@ release:
         - name: "chatbot-agent-linux-x64.tar.gz"
           url: "${CI_PROJECT_URL}/-/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-agent-linux-x64.tar.gz"
           link_type: package
-        - name: "chatbot-connector-linux-x64.tar.gz"
-          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-linux-x64.tar.gz"
+        - name: "icecream-linux-x64.tar.gz"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-linux-x64.tar.gz"
           link_type: package
         - name: "chatbot-agent-mac-arm64.tar.gz (Apple M 芯片)"
           url: "${CI_PROJECT_URL}/-/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-agent-mac-arm64.tar.gz"
@@ -126,17 +126,17 @@ release:
         - name: "chatbot-agent-mac-x86_64.tar.gz (Intel 芯片)"
           url: "${CI_PROJECT_URL}/-/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-agent-mac-x86_64.tar.gz"
           link_type: package
-        - name: "chatbot-connector-mac-arm64.tar.gz (Apple M 芯片)"
-          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-arm64.tar.gz"
+        - name: "icecream-mac-arm64.tar.gz (Apple M 芯片)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-arm64.tar.gz"
           link_type: package
-        - name: "chatbot-connector-mac-x86_64.tar.gz (Intel 芯片)"
-          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-x86_64.tar.gz"
+        - name: "icecream-mac-x86_64.tar.gz (Intel 芯片)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-x86_64.tar.gz"
           link_type: package
-        - name: "chatbot-connector-mac-arm64.pkg (Apple M 芯片，推荐)"
-          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-arm64.pkg"
+        - name: "icecream-mac-arm64.pkg (Apple M 芯片，推荐)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-arm64.pkg"
           link_type: package
-        - name: "chatbot-connector-mac-x86_64.pkg (Intel 芯片，推荐)"
-          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/chatbot-connector-mac-x86_64.pkg"
+        - name: "icecream-mac-x86_64.pkg (Intel 芯片，推荐)"
+          url: "${CI_PROJECT_URL}/-/packages/generic/${CONNECTOR_PACKAGE_NAME}/${CI_COMMIT_TAG}/icecream-mac-x86_64.pkg"
           link_type: package
         - name: "Install Guide"
           url: "${CI_PROJECT_URL}/-/releases"

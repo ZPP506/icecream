@@ -44,6 +44,6 @@ class Settings(BaseSettings):
         return Path(self.database_url)
 
 
-LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell", "reminders", "secrets"})
+LOCAL_ONLY_SKILLS: frozenset[str] = frozenset({"file_ops", "shell", "reminders", "secrets", "doc_parser", "speech_writer"})
 
 settings = Settings()

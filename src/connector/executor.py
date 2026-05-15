@@ -8,6 +8,7 @@ from skills.file_ops.skill import list_dir, read_file, write_file
 from skills.reminders.skill import create_reminder, delete_reminder, list_reminders
 from skills.secrets.skill import delete_secret, get_secret, list_secrets, set_secret
 from skills.shell.skill import run_shell
+from skills.speech_writer.skill import outline_speech, revise_section, write_speech
 
 
 class ConnectorExecutor:
@@ -26,6 +27,9 @@ class ConnectorExecutor:
             "get_secret": self._get_secret,
             "set_secret": self._set_secret,
             "delete_secret": self._delete_secret,
+            "outline_speech": self._outline_speech,
+            "write_speech": self._write_speech,
+            "revise_section": self._revise_section,
         }
 
     def execute(self, tool_name: str, arguments: dict) -> dict:
@@ -94,3 +98,27 @@ class ConnectorExecutor:
 
     def _delete_secret(self, arguments: dict) -> str:
         return delete_secret.invoke({"name": arguments["name"]})
+
+    def _outline_speech(self, arguments: dict) -> str:
+        return outline_speech.invoke({
+            "topic": arguments["topic"],
+            "style": arguments.get("style", "通用"),
+            "duration_minutes": int(arguments.get("duration_minutes", 20)),
+            "output_path": arguments.get("output_path", ""),
+            "files": arguments.get("files"),
+        })
+
+    def _write_speech(self, arguments: dict) -> str:
+        return write_speech.invoke({
+            "outline_path": arguments["outline_path"],
+            "files": arguments.get("files"),
+            "output_path": arguments.get("output_path", ""),
+        })
+
+    def _revise_section(self, arguments: dict) -> str:
+        return revise_section.invoke({
+            "speech_path": arguments["speech_path"],
+            "section": arguments["section"],
+            "instruction": arguments["instruction"],
+            "output_path": arguments.get("output_path", ""),
+        })

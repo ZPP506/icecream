@@ -94,6 +94,50 @@ async def delete_reminder(reminder_id: str) -> str:
     return await _invoke("delete_reminder", {"reminder_id": reminder_id})
 
 
+@tool
+async def outline_speech(
+    topic: str,
+    style: str = "通用",
+    duration_minutes: int = 20,
+    output_path: str = "",
+    files: list[str] | None = None,
+) -> str:
+    """Generate a structured speech outline and save it to the user's local workspace. Returns the saved file path. topic: speech subject. style: e.g. 正式演讲, 技术分享, 通用. duration_minutes: target length in minutes. output_path: workspace-relative path (default speeches/<topic>_outline.md). files: optional reference file paths."""
+    args: dict = {"topic": topic, "style": style, "duration_minutes": duration_minutes, "output_path": output_path}
+    if files:
+        args["files"] = files
+    return await _invoke("outline_speech", args)
+
+
+@tool
+async def write_speech(
+    outline_path: str,
+    files: list[str] | None = None,
+    output_path: str = "",
+) -> str:
+    """Write a full speech from a local outline file and save it to the user's local workspace. Returns the saved file path. outline_path: workspace-relative path to the outline Markdown file. output_path: workspace-relative save path."""
+    args: dict = {"outline_path": outline_path, "output_path": output_path}
+    if files:
+        args["files"] = files
+    return await _invoke("write_speech", args)
+
+
+@tool
+async def revise_section(
+    speech_path: str,
+    section: str,
+    instruction: str,
+    output_path: str = "",
+) -> str:
+    """Revise a specific section of a local speech file. Returns the saved file path. speech_path: workspace-relative path to the speech file. section: heading name to revise (without # prefix). instruction: how to revise."""
+    return await _invoke("revise_section", {
+        "speech_path": speech_path,
+        "section": section,
+        "instruction": instruction,
+        "output_path": output_path,
+    })
+
+
 TOOLS = [
     read_file,
     write_file,
@@ -104,4 +148,7 @@ TOOLS = [
     delete_reminder,
     list_secrets,
     get_secret,
+    outline_speech,
+    write_speech,
+    revise_section,
 ]

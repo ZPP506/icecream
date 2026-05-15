@@ -29,6 +29,13 @@ build-linux:
         --hidden-import uvicorn.lifespan.on
         --hidden-import uvicorn.protocols.http.auto
         main.py
+    - uv run pyinstaller
+        --name icecream
+        --onedir
+        --add-data "skills:skills"
+        --hidden-import uvicorn.lifespan.on
+        --hidden-import uvicorn.protocols.http.auto
+        connector_main.py
     - tar -czf chatbot-agent-linux-x64.tar.gz -C dist chatbot-agent
     - tar -czf icecream-linux-x64.tar.gz -C dist icecream
     - |
